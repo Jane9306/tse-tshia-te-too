@@ -1,0 +1,8 @@
+.env
+.git
+**/__pycache__
+*.md
+records
+tdx-cache
+frontend/node_modules
+frontend/dist

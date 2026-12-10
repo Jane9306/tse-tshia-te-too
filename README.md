@@ -1,1 +1,403 @@
-# tse-tshia-te-too
+# 即時大眾運輸轉乘地圖
+
+網際網路地理資訊系統期末專題。以德國 DB Navigator 為藍本的台灣公共運輸導航 App：輸入出發地和目的地，比較幾個跨運具行程（公車、捷運、輕軌、臺鐵、高鐵、YouBike），看轉乘時間軸，再搭配即時車輛地圖。手機可以「加入主畫面」當成 App 使用。
+
+| 分頁 | 功能 |
+|---|---|
+| 查詢 | 輸入起訖點（車站、地址、地標、目前位置，或在地圖上點選）、選出發或抵達時間 → 行程比較（時間、轉乘次數、步行距離、票價、行程色帶）→ 行程詳細時間軸，**每一段都有即時資訊**：公車幾分到站、捷運下一班、臺鐵誤點、YouBike 剩幾台；各種票價；停駛、異常通知 |
+| 地圖 | 公車、捷運、臺鐵、高鐵、YouBike 的即時或推估位置；車站圖層（PostGIS 查畫面範圍）；**點任何一站看即時看板**；轉乘站區；點公車畫出最近 30 分鐘軌跡 |
+| 行程 | 儲存的行程（存在手機裡，沒網路也看得到）、常用地點（住家、學校、自訂） |
+
+**第一次使用請看 [START.md](START.md)：一步一步的啟動說明。**
+
+## 系統架構
+
+```
+手機／電腦瀏覽器（React + TypeScript + MapLibre GL，PWA）
+        │  /api/...
+        ▼
+後端 API（Python FastAPI）── 金鑰只放在這裡
+  ├─ 路線規劃 ─────→ TDX 公共運輸旅運規劃 API（全國、跨運具）＋ 資料庫票價表補票價
+  ├─ 車站資料庫 ───→ PostgreSQL + PostGIS（依 ER 圖設計：各運具車站、路線、時刻表、班距、票價、轉乘站區）
+  │                   └→ 地點搜尋找不到再查 TDX 地理編碼、OpenStreetMap Nominatim
+  ├─ 站點即時看板、行程即時資訊 → 時刻表＋臺鐵誤點、捷運班距、公車預估到站、YouBike 車數
+  ├─ 即時車輛位置 ──→ TDX 公車、臺鐵、捷運、YouBike（推算列車位置），順手存進資料庫（弱實體）
+  └─ 快取 ─────────→ Redis（TDX 的靜態資料、查詢結果）
+底圖：內政部國土測繪中心 臺灣通用電子地圖（WMTS）
+```
+
+全部用 Docker Compose 管理，一個指令啟動五個服務：
+
+| 服務 | 用途 | 網址 |
+|---|---|---|
+| `web` | 前端開發伺服器（Vite），改程式會自動更新 | <http://localhost:5173> |
+| `api` | 後端 API | <http://localhost:8000/docs> |
+| `db` | PostGIS 車站資料庫 | （只給 api 用） |
+| `redis` | 快取 | （只給 api 用） |
+
+## 第一次啟動
+
+### 需要準備
+
+1. **Docker Desktop**
+2. **TDX 金鑰（必要）**：到 [TDX 網站](https://tdx.transportdata.tw/)註冊會員、完成 Email 驗證，管理員審核通過後，在「會員中心 → 資料服務 → API 金鑰」取得 Client Id 和 Client Secret。
+
+### 步驟
+
+1. 解壓縮後，用 VS Code 打開 `taiwan-transit-map` 資料夾。
+2. 把 `.env.example` 複製一份、改名成 `.env`，填入 TDX 金鑰。（從舊版升級：把舊的 `.env` 複製過來就好）
+3. 在 VS Code 的終端機輸入：
+
+   ```bash
+   docker compose up --build
+   ```
+
+   第一次會下載 PostGIS、Redis、Node.js 的映像檔和前端套件，大約 3～10 分鐘。
+4. 看到 `VITE ... ready` 和 `Uvicorn running` 之後，用瀏覽器打開 <http://localhost:5173>。
+5. 打開 <http://localhost:8000/api/status>，確認 `"tdx": true`、`"redis": "已連線"`、`"postgis": "已連線"`。
+
+要停止就在終端機按 `Ctrl + C`。之後再啟動只要 `docker compose up`（改了 `requirements.txt` 或 Dockerfile 才需要加 `--build`）。
+
+**第一次啟動時**，後端會在背景建立車站資料庫（見下面「車站資料庫」），大約 45 次 TDX 呼叫，免費方案要排隊 **10 分鐘左右**。進度在 <http://localhost:8000/api/db>，網頁「地圖」分頁也會顯示。這段時間地點搜尋先用記憶體裡的車站清單，公車到站時間、轉乘站區要等資料庫建好才有。資料都有存檔，之後重新啟動只要幾秒。
+
+### 組員各自執行
+
+每個人都要自己準備 `.env`，建議各自申請 TDX 金鑰（免費額度是每把金鑰分開算）。`.env` 不要傳到群組或 GitHub。
+
+## 路線規劃
+
+路線規劃用 **TDX 公共運輸旅運規劃 API**（`https://tdx.transportdata.tw/api/maas/routing`），涵蓋全國的公車、臺鐵、高鐵、捷運、輕軌、纜車、渡輪和公共自行車。官方文件寫明呼叫次數和流量都不計入會員額度。
+
+後端（`backend/app/maas.py`）把 TDX 的回應整理成前端用的格式：每個方案有出發、抵達時間、轉乘次數、步行距離、票價，以及每一段的運具、路線、往哪裡、上下車站、路線形狀。臺鐵的段落會再用臺鐵即時動態補上誤點分鐘數。
+
+### 第一次跑起來要檢查的事
+
+TDX 旅運規劃的完整參數文件在 TDX 網站的 Swagger 頁面，我們是依照找到的實際使用案例寫的。第一次查詢後如果出錯或結果怪怪的：
+
+1. 打開除錯網址看 TDX 的原始回應，例如（臺大 → 臺中車站）：
+   <http://localhost:8000/api/journeys/raw?from_lat=25.0173&from_lon=121.5397&to_lat=24.1372&to_lon=120.6858>
+2. 對照 `backend/app/maas.py` 開頭說明的欄位（`routes`、`sections`、`departure`、`transport`……）。欄位名稱不一樣，就改 `parse_leg`、`parse_journey` 這幾個函式。
+3. 常見錯誤：
+   - 出發時間太接近現在會被拒絕：把 `.env` 的 `MAAS_DEPART_MARGIN_MIN` 調大。
+   - 想只查某些運具：到 TDX 網站的旅運規劃 API 說明查運具代碼，填在 `MAAS_TRANSIT`。
+   - 「指定抵達」如果 TDX 不支援，會顯示錯誤訊息，改用「指定出發」。
+
+測試資料在 `backend/tests/test_maas.py`，改了解析方式記得一起更新。
+
+### 地點搜尋
+
+輸入框邊打字邊查 PostGIS 裡的車站與站點（臺→台、「車站」「站」不影響結果，例如打「台北車站」會找到臺鐵臺北、高鐵台北、捷運台北車站）。車站裡找不到時，按 Enter 或選「查地址或地標」：
+
+- 看起來像地址（有路、街、號或數字）→ 先問 TDX 地理編碼（免費）
+- 看起來像地標（例如「臺灣大學」）→ 先問 OpenStreetMap 的 Nominatim（志工維護的免費服務，規定每秒最多 1 次，所以只在按下搜尋時才呼叫）
+
+想加更多縣市的公車、YouBike：在 `.env` 改 `DB_CITIES`（例如 `Taipei,NewTaipei,Taoyuan`），重新啟動。公車資料很大（免費方案每 150 MB 流量算 1 點），一次加一兩個縣市就好。
+
+## 車站資料庫（依 ER 圖設計）
+
+資料表定義在 `backend/app/schema.sql`，由 `docs/er-model.png` 的 ER 圖轉換而來，對照表見 [docs/database.md](docs/database.md)。
+資料由 `backend/app/catalog.py` 從 TDX 下載、整理後存入：
+
+| 範圍 | 內容 |
+|---|---|
+| 全台 | 臺鐵、高鐵車站；時刻表（每天自動更新，主鍵是「車次＋營運日」，保留 8 天）；高鐵各車廂、票種票價 |
+| 雙北（`DB_CITIES`、`DB_METRO_OPERATORS`） | 臺北捷運、新北環狀線、淡海輕軌、安坑輕軌、機場捷運的車站、路線、站序、各方向班距、首末班、出口（含電梯）、各票種票價；臺北市、新北市的公車路線、站牌、首末班、YouBike 站 |
+| 自動計算 | **轉乘站區**：軌道車站距離 250 公尺內的連成同一區（例如臺北站區＝臺鐵臺北、高鐵台北、捷運 BL12、R10），再把 300 公尺內的公車站牌、YouBike 站歸到最近的站區；**轉乘路徑**：站區裡兩兩軌道車站的步行時間（捷運同站換線用 TDX 官方時間） |
+| 即時紀錄（弱實體） | 公車位置、YouBike 車數（最近 `LIVE_HISTORY_HOURS` 小時）、臺鐵即時動態（跟著時刻表保留 8 天）、公車預估到站、營運通阻 |
+
+手動重建：`docker compose exec api python -m app.seed`。想直接看資料表，可以用 `docker compose exec db psql -U transit -d transit`，例如 `SELECT name_zh, member_count FROM transfer_hub ORDER BY member_count DESC LIMIT 10;`。
+
+## 站點即時看板
+
+點地圖上的車站（或「附近站點」的「看板」）會打開即時看板：
+
+| 站點 | 看板內容 | TDX 用量 |
+|---|---|---|
+| 臺鐵 | 接下來 4 小時的班次、預定時間、目前誤點 | 不另外花（和地圖共用時刻表、即時動態） |
+| 高鐵 | 接下來的班次（只有時刻表） | 不另外花 |
+| 捷運、輕軌 | 每個方向下一班大約幾分鐘、班距、首末班；出口清單（標出有電梯的） | 不另外花（和地圖共用班距資料） |
+| 公車站牌 | 每條路線還有幾分鐘到站、尚未發車、末班已過、起點首末班 | 每個站牌每 30～60 秒 1 次 |
+| YouBike | 可借、可還、電輔車，加上資料庫記錄的最近 6 小時可借車數曲線 | 不另外花（和地圖共用） |
+| 轉乘站區 | 站區裡每個車站的看板、站內轉乘步行時間，加上公車站牌、YouBike 清單和步行時間 | 同上 |
+
+臺鐵、高鐵、捷運有停駛或異常時，看板和行程最上面會顯示**營運通阻**（只在打開看板、行程時查，5～15 分鐘更新一次）。
+
+行程詳細也會在每一段底下顯示即時資訊（出發前 2 小時內才查，避免浪費額度）。
+
+## 即時地圖
+
+| 圖層 | 位置是怎麼來的 | 更新 |
+|---|---|---|
+| 公車 | 車上 GPS，真的即時位置 | 免費方案約 1 分鐘 |
+| YouBike | 站點位置＋即時可借、可還數量 | 免費方案約 2 分鐘 |
+| 捷運輕軌 | 用班距和站間行駛時間推估；高雄捷運、高雄輕軌再用「到站看板」校正 | 位置每 15 秒重算 |
+| 臺鐵 | 即時動態（在哪一站、誤點幾分）加上時刻表推算 | 位置每 15 秒重算 |
+| 高鐵 | 只有時刻表，完全是推算 | 位置每 15 秒重算 |
+
+淡色的圓點代表沒有即時資料可以校正，只靠時刻表或班距推估。公車、YouBike、捷運只抓「縣市」選單選的那一區；查詢行程後會自動切到出發地的縣市。
+
+### 即時地圖的捷運位置怎麼推估
+
+捷運沒有公開的列車 GPS，TDX 也沒有逐班時刻表，只有「站間行駛時間」和「班距」（例如 07:00–09:00 每 3 分鐘一班）。
+
+- **依班距推估（所有系統）**：假設列車從班距時段開始時整齊發車，算出現在路線上有哪些車、各在哪裡。班次之間的間隔是對的，但每班車實際的時間點可能差幾分鐘。
+- **用到站看板校正（預設高雄捷運、高雄輕軌）**：看板說「A 站往 X 方向的下一班車再 3 分鐘到」，加上已知列車從起點開到 A 站要幾分鐘，就能反推這班車是幾點發車的，再算出它現在的位置。好幾站的看板會指向同一班車，程式會合併成一列。這個做法參考了[軌島](https://railisland.tw/)。
+
+高捷和高雄輕軌的看板會列出每一站的下一班車，所以可以完全由看板推回所有列車；北捷的看板只列出快進站的車，校正後還要用班距補上其他列車。要校正哪些系統，在 `.env` 的 `METRO_LIVE_OPERATORS` 設定。
+
+底圖是內政部國土測繪中心的「臺灣通用電子地圖」，可以切換灰階、彩色、衛星影像和 OpenStreetMap。點地圖上任何地方，可以選「從這裡出發」或「到這裡」。
+
+## TDX 免費方案的限制
+
+TDX 免費方案（一般會員）的限制很嚴，實際數字以 [TDX 方案說明](https://tdx.transportdata.tw/pricing) 為準：
+
+- 每把金鑰**每分鐘最多 5 次**呼叫。
+- **每個月約 4,500 次**（每月 3 點，每 1,500 次呼叫或 150 MB 流量算 1 點），用完就停到月底。
+
+程式為了配合這個限制做了這些事：
+
+- **排隊**：所有 TDX 呼叫排隊送出，不會超過每分鐘 5 次。公車、台鐵即時動態這類即時資料可以插隊。
+- **存檔**：車站、路線線型、班距、每天的時刻表存在 `tdx-cache/`，一週到一個月才重抓一次。
+- **只抓選到的地區**：即時地圖的捷運、輕軌只抓目前縣市那一區，不會一次抓全台八個系統。
+- **路線規劃不算額度**：TDX 旅運規劃的官方文件寫明不計入次數和流量，查行程不會用掉免費額度（仍會排隊）。
+- **即時資料放慢**：公車、台鐵即時動態約 1～1.5 分鐘更新一次，YouBike 約 2 分鐘。
+- **切到別的分頁就暫停更新**。
+
+**看用量**：「地圖」分頁最下面會顯示這台電腦今天、本月呼叫 TDX 的次數（程式自己算的）。官方的數字在 TDX 網站會員中心的「使用統計」。大約估算：開著地圖一小時約用 100 次，一個月的額度大概夠開地圖 40 小時。組員共用同一把金鑰的話，額度也是共用的，建議每個人各自申請。
+
+**額度不夠時**：
+
+1. 請老師協助（計畫書「其他問題與需協助事項」已經寫了 TDX 額度的問題）。
+2. 升級付費方案。升級後**不用改程式**：TDX 會在回應裡告訴程式新的速度上限，程式會自動加快，即時資料也會恢復 20～60 秒更新。
+
+## 在手機上當 App 用
+
+手機安裝 App 和使用「目前位置」都需要 **https** 網址：
+
+```bash
+# 1. 建置正式版前端（產生 frontend/dist，之後 http://localhost:8000 也能直接用）
+docker compose run --rm web npm run build
+
+# 2. 開 Cloudflare 免費通道
+docker compose --profile share up
+```
+
+終端機會出現一行 `https://xxxx-xxxx.trycloudflare.com`，用手機打開：
+
+- **Android（Chrome）**：選單 →「安裝應用程式」或「加到主畫面」。
+- **iPhone（Safari）**：按「分享」→「加入主畫面」。
+
+注意：這個網址**任何人拿到都能連**，而且會用到你的 TDX 額度，測完就按 `Ctrl + C` 關掉。每次重開網址都會不一樣，期末展示前建議部署到固定網址。改了前端要重新 `npm run build`。
+
+## 資料紀錄與分析
+
+計畫書的兩項分析需要連續 7 天的資料，由資料紀錄器在背景自動記錄。
+
+### 開始記錄
+
+```bash
+docker compose --profile record up -d recorder
+```
+
+`-d` 代表在背景執行，關掉終端機也會繼續記錄（電腦要保持開機、不能睡眠）。常用指令：
+
+```bash
+docker compose logs -f recorder    # 看紀錄情況（Ctrl + C 離開，不會停止紀錄）
+docker compose stop recorder       # 停止紀錄
+```
+
+正常的話，每分鐘會出現一行像 `台鐵變動 37` 的訊息，每 5 分鐘多一段 `YouBike Taipei 1512`（記錄了幾個站）。
+
+### 記錄了什麼
+
+資料存在 `records/` 資料夾，每天一個子資料夾，都是 CSV，Excel 和 QGIS 都打得開：
+
+| 檔案 | 內容 | 用在 |
+|---|---|---|
+| `tra_liveboard.csv` | 台鐵列車到站、離站、誤點改變的時刻（只記有變化的） | 分析一 |
+| `tra_timetable.json` | 當天的台鐵時刻表 | 分析一 |
+| `youbike_<縣市>.csv` | 各站可借、可還數量，每 5 分鐘一次 | 分析二 |
+| `youbike_stations_<縣市>.csv` | YouBike 站點座標 | 分析二 |
+| `metro_board_<系統>.csv` | 捷運到站看板（選用，在 `.env` 設 `RECORD_METRO_BOARDS=KRTC`） | 驗證捷運推估 |
+
+`records/static/` 放台鐵車站和路線線型，只需要存一次。
+
+預設設定一天約用 2,000 次 TDX 呼叫（台鐵每分鐘 1 次、兩個縣市的 YouBike 各每 5 分鐘 1 次），紀錄器啟動時會印出估計的每日用量。
+
+**免費方案記不滿 7 天**：每月約 4,500 次的額度，用預設設定 2～3 天就會用完，而且網頁也會跟著停到月底。可以選：
+
+| 做法 | `.env` 設定 | 一天用量 | 代價 |
+|---|---|---|---|
+| 取得更高額度再記 7 天（建議） | 預設 | 約 2,000 次 | 需要老師協助或付費方案 |
+| 只記台鐵、每 3 分鐘一次，記 7 天 | `RECORD_TRA_SECONDS=180`、`RECORD_YOUBIKE_CITIES=`（留空） | 約 480 次 | 到站時間精度變成約 3 分鐘；沒有 YouBike 資料；當月網頁幾乎不能用 |
+| 每分鐘記，但只記 2 個平日 | `RECORD_YOUBIKE_CITIES=`（留空），2 天後停止 | 約 1,440 次 | 樣本少，看不出週間差異 |
+
+紀錄器和網頁用同一把金鑰時，每分鐘 5 次的上限也是共用的，兩個同時開會一直排隊。
+
+### 分析一：台鐵推估誤差
+
+記錄至少一天後執行：
+
+```bash
+docker compose run --rm recorder python -m app.analyze_tra
+# 只分析某幾天：
+docker compose run --rm recorder python -m app.analyze_tra --from 2026-12-01 --to 2026-12-07
+```
+
+比較兩種推估方式在列車實際到站那一刻的誤差：
+
+- **A 只用時刻表**：假設每班車都準點。
+- **B 加上即時誤點**：用列車上一次回報的誤點分鐘數推算，也就是地圖目前的做法。
+
+「實際到站時間」是台鐵即時動態第一次回報這班車「進站中」或「在站上」的時間，精度約 1 分鐘。結果存在 `records/analysis/`：
+
+| 檔案 | 內容 |
+|---|---|
+| `tra_error_events.csv` | 每一次到站一列：預定時間、實際時間、兩種方法的誤差（分鐘、公尺） |
+| `tra_error_summary.csv` | 整體與各車種的平均、中位數、90 百分位誤差，以及 1 分鐘內的比例 |
+| `tra_error_segments.geojson` | 每個站間區段的平均誤差，沿鐵路畫成線。拖進 QGIS，用 `mean_abs_min_a` 或 `improvement_min` 分級設色，就是誤差地圖 |
+
+### 分析二：YouBike 轉乘可及性
+
+改用 TDX 旅運規劃後，可以這樣做：從各捷運站周邊取一批起訖點，分別查「可以騎 YouBike」和「只能走路」的行程，比較旅行時間差多少，再畫成地圖。因為旅運規劃不計入 TDX 額度，可以查比較多組。程式之後再補（需要先在 TDX 文件確認 YouBike 的參數）。
+
+## 修改程式
+
+- 改 `frontend/src/` 裡的檔案：存檔後 <http://localhost:5173> 會自動更新。
+- 改 `backend/app/` 裡的檔案：存檔後伺服器會自動重啟。如果在 Windows 上沒有自動重啟，執行 `docker compose restart api`。
+- 改 `backend/requirements.txt`：要重新執行 `docker compose up --build`。
+- 改 `frontend/package.json`（加套件）：執行 `docker compose run --rm web npm install`，再重新啟動。
+
+### 分工時各自負責的檔案
+
+| 工作 | 主要檔案 |
+|---|---|
+| 路線規劃、地點搜尋（後端） | `backend/app/maas.py`、`places.py`、`geocode.py`、`store.py` |
+| 資料庫（ER 圖、資料表、匯入） | `backend/app/schema.sql`、`catalog.py`、`seed.py`、`db.py`、`history.py` |
+| 看板、行程即時資訊 | `backend/app/boards.py`、`frontend/src/components/StationBoard.tsx` |
+| 即時資料（後端） | `backend/app/tdx.py`、`transit.py`、`rail.py`、`metro.py` |
+| 前端 App | `frontend/src/`：`App.tsx` 是入口，畫面在 `components/`，顏色和版面在 `styles.css` |
+| 空間分析 | `backend/app/recorder.py`、`analyze_tra.py`、`records/` 的輸出 |
+
+### 測試
+
+```bash
+docker compose exec api python tests/run_tests.py      # 後端（全部用模擬資料，不會用到 TDX 額度）
+docker compose run --rm web npm run typecheck          # 前端型別檢查
+```
+
+## 測試每支 API
+
+打開 <http://localhost:8000/docs>，每支 API 都可以按「Try it out」直接看回傳的資料。
+
+| 網址 | 內容 |
+|---|---|
+| `/api/status` | 金鑰、Redis、PostGIS 的狀態，TDX 用量 |
+| `/api/journeys?from_lat=…&from_lon=…&to_lat=…&to_lon=…` | 路線規劃（可加 `when=2026-12-05T08:30`、`arrive_by=true`） |
+| `/api/journeys/raw?…` | 除錯用：TDX 旅運規劃的原始回應 |
+| `/api/places/search?q=公館` | 地點搜尋（加 `&geocode=true` 也查地址、地標） |
+| `/api/places/nearby?lat=25.0147&lon=121.5343` | 附近的車站與站點 |
+| `/api/places/in-view?west=121.50&south=25.03&east=121.53&north=25.06` | 地圖畫面範圍內的車站（可加 `kinds=tra,metro,bus`） |
+| `/api/board?id=hub-tra-1000` | 站點即時看板（代碼例如 `tra:1000`、`metro:TRTC:BL12`、`bus:TPE15386`、`bike:TPE500101001`） |
+| `POST /api/journeys/live` | 行程每一段的即時資訊（在 /docs 頁面可以試） |
+| `/api/bus/trail?plate=…` | 某台公車最近的軌跡（資料庫紀錄） |
+| `/api/db` | 車站資料庫建置進度、每張表的筆數 |
+| `/api/alerts?operators=TRA,THSR,TRTC` | 營運通阻 |
+| `/api/bus?city=Taipei`、`/api/bike?city=Taipei` | 公車位置、YouBike 站 |
+| `/api/metro/positions?city=Taipei` | 捷運、輕軌列車（推估） |
+| `/api/rail/positions?system=tra` | 臺鐵列車（`system=thsr` 是高鐵） |
+| `/api/lines?city=Taipei` | 鐵道、捷運路線與車站 |
+
+第一次向 TDX 下載資料時，API 會先回 503 和 `{"loading": true, "message": "…"}`，下載在背景繼續，過一下再打開就有資料。
+
+## 資料夾結構
+
+```
+taiwan-transit-map/
+├── docker-compose.yml     啟動設定（前端、後端、PostGIS、Redis、紀錄器、手機通道）
+├── Dockerfile             後端怎麼打包成容器
+├── START.md               第一次啟動的步驟
+├── .env.example           金鑰與設定範本（複製成 .env 再填）
+├── docs/                  ER 圖（png、drawio）、資料表對照
+├── tdx-cache/             TDX 資料存檔（Redis 的備份；自動產生，可以整個刪掉）
+├── records/               資料紀錄與分析結果（自動產生）
+├── backend/
+│   ├── requirements.txt   Python 套件清單
+│   ├── tests/             自動測試（模擬資料）
+│   └── app/
+│       ├── main.py        API 路由入口，從這裡開始讀
+│       ├── config.py      讀取金鑰與設定
+│       ├── maas.py        路線規劃（TDX 旅運規劃）
+│       ├── polyline.py    解開路線形狀的壓縮格式
+│       ├── schema.sql     資料表（由 ER 圖轉換）
+│       ├── catalog.py     從 TDX 建立車站資料庫、計算轉乘站區
+│       ├── seed.py        啟動時建立資料庫、每天更新時刻表
+│       ├── history.py     即時資料存進資料庫（公車位置、YouBike 車數……）
+│       ├── boards.py      站點即時看板、行程每一段的即時資訊、票價
+│       ├── alerts.py      營運通阻（臺鐵、高鐵、捷運）
+│       ├── places.py      地點搜尋、附近站點、畫面範圍內的車站
+│       ├── geocode.py     地址、地標查座標
+│       ├── db.py          PostGIS 連線
+│       ├── store.py       Redis 快取（連不上就改存檔案）
+│       ├── tdx.py         連線 TDX（換 Token、排隊限速、用量）
+│       ├── cache.py       記憶體快取
+│       ├── transit.py     公車、YouBike
+│       ├── rail.py        臺鐵、高鐵位置推算，以及路線圖
+│       ├── metro.py       捷運、輕軌位置推估
+│       ├── geo.py         地理計算：解析線型、把位置吸附到軌道上
+│       ├── recorder.py    資料紀錄器
+│       └── analyze_tra.py 分析一：臺鐵推估誤差
+└── frontend/
+    ├── package.json       前端套件清單
+    ├── vite.config.ts     開發伺服器設定（/api 轉給後端）
+    ├── index.html
+    ├── public/            App 圖示、manifest、service worker
+    └── src/
+        ├── App.tsx        整個 App 的狀態與版面
+        ├── api.ts         呼叫後端
+        ├── types.ts       資料格式
+        ├── styles.css     外觀
+        ├── lib/           時間格式、運具顏色、瀏覽器儲存、即時資料
+        └── components/    查詢表單、地點輸入、行程列表、行程詳細、地圖、即時面板、站點看板、我的行程
+```
+
+## 常見問題
+
+**網頁說「還沒設定 TDX 金鑰」**
+確認 `.env` 檔名正確（不是 `.env.txt`），金鑰前後沒有多餘空白，改完要重新執行 `docker compose up`。
+
+**http://localhost:5173 打不開**
+第一次啟動 `web` 要下載套件，看終端機有沒有出現 `VITE ... ready`。如果出現 `npm ERR`，執行 `docker compose run --rm web npm install` 看完整錯誤。
+
+**查行程出現錯誤訊息**
+先看「路線規劃 → 第一次跑起來要檢查的事」，用 `/api/journeys/raw` 看 TDX 的原始回應。
+
+**看板顯示「這個站區還沒有資料」、行程的公車段落說「需要車站資料庫」**
+車站資料庫還在建置，打開 <http://localhost:8000/api/db> 看進度（`progress.done / total`）。`warnings` 有內容代表某一步沒抓到，通常是額度或網路問題，重新啟動會再試一次。
+
+**`/api/status` 顯示 PostGIS 或 Redis「連不上」**
+App 還是能用（改用記憶體和檔案）。確認 `docker compose ps` 裡 `db`、`redis` 都是 running；第一次啟動資料庫要等 10～20 秒。
+
+**面板一直顯示「正在向 TDX 下載資料」**
+第一次啟動正常會這樣，免費方案每分鐘只能抓 5 筆。排隊數字有在減少就是正常的。
+
+**出現「呼叫太頻繁（429）」**
+可能是這個月的免費額度用完了，到 TDX 會員中心的「使用統計」確認。也可能是紀錄器和網頁同時在跑、或好幾台電腦共用同一把金鑰。
+
+**手機上的 App 沒有更新**
+改了前端要重新 `npm run build`。App 有網路時會先抓新版；還是舊的，就把 App 完全關掉再打開。
+
+## 下一步
+
+1. **確認 TDX 旅運規劃的回應格式**：第一次跑起來後用 `/api/journeys/raw` 對照，必要時調整 `maas.py`。
+2. **分析二**：用旅運規劃比較有沒有 YouBike 的旅行時間（見上面）。
+3. **轉乘提醒**：行程的即時資訊已經有臺鐵誤點、公車到站；下一步是比較誤點和轉乘時間，提醒「可能趕不上」並建議下一班。
+4. **部署到固定網址**：期末展示時，把 Docker 容器放到雲端主機或系上伺服器。
+
+## 資料使用聲明
+
+- 公共運輸資料、旅運規劃、地理編碼介接「交通部 TDX 平臺」，依政府資料開放授權使用。
+- 底圖：© 內政部國土測繪中心「臺灣通用電子地圖」與正射影像（WMTS）；切換成 OpenStreetMap 時為 © OpenStreetMap 貢獻者。
+- 地標查詢：OpenStreetMap Nominatim（© OpenStreetMap 貢獻者，ODbL 授權）。
+- 捷運位置以到站看板校正的做法，參考軌島（railisland.tw）。
+- 介面設計參考德國 DB Navigator。

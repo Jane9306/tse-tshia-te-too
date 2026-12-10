@@ -1,0 +1,530 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3440" height="2420" viewBox="0 0 3440 2420" font-family="'Noto Sans CJK TC','Noto Sans TC',sans-serif">
+<rect width="3440" height="2420" fill="#FFFFFF"/>
+<line x1="1197.0" y1="1318.0" x2="1002.0" y2="1318.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1379.0" y1="1318.0" x2="1622.0" y2="1318.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1720.0" y1="970.0" x2="1720.0" y2="739.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1720.0" y1="1062.0" x2="1720.0" y2="1281.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2243.0" y1="1318.0" x2="2438.0" y2="1318.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2061.0" y1="1318.0" x2="1818.0" y2="1318.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2064.8" y1="1638.4" x2="2278.7" y2="1830.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2000.0" y1="1579.2" x2="1759.7" y2="1355.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1720.0" y1="1666.0" x2="1720.0" y2="1886.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1720.0" y1="1574.0" x2="1720.0" y2="1355.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="738.4" y1="486.9" x2="886.6" y2="403.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="647.9" y1="534.2" x2="500.3" y2="617.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="651.0" y1="539.8" x2="503.4" y2="622.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1242.8" y1="366.0" x2="1050.0" y2="366.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1429.2" y1="369.2" x2="1622.0" y2="369.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1429.2" y1="362.8" x2="1622.0" y2="362.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="698.9" y1="958.8" x2="470.1" y2="691.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="694.1" y1="963.0" x2="465.3" y2="696.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="741.1" y1="1030.5" x2="880.7" y2="1282.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="746.7" y1="1027.4" x2="886.3" y2="1279.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="436.0" y1="947.0" x2="436.0" y2="694.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="436.0" y1="1039.0" x2="436.0" y2="1277.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="436.0" y1="1626.0" x2="436.0" y2="1785.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="439.2" y1="1526.0" x2="439.2" y2="1359.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="432.8" y1="1526.0" x2="432.8" y2="1359.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1982.0" y1="366.0" x2="1818.0" y2="366.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2178.0" y1="369.2" x2="2324.0" y2="369.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2178.0" y1="362.8" x2="2324.0" y2="362.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1723.2" y1="488.0" x2="1723.2" y2="403.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1716.8" y1="488.0" x2="1716.8" y2="403.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1716.8" y1="580.0" x2="1716.8" y2="665.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1723.2" y1="580.0" x2="1723.2" y2="665.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2539.2" y1="992.0" x2="2539.2" y2="784.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2532.8" y1="992.0" x2="2532.8" y2="784.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2532.8" y1="1084.0" x2="2532.8" y2="1281.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2539.2" y1="1084.0" x2="2539.2" y2="1281.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2738.0" y1="747.0" x2="2634.0" y2="747.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2934.0" y1="750.2" x2="3008.0" y2="750.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2934.0" y1="743.8" x2="3008.0" y2="743.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3115.2" y1="992.0" x2="3115.2" y2="788.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3108.8" y1="992.0" x2="3108.8" y2="788.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3065.6" y1="1060.6" x2="2612.1" y2="1281.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2771.0" y1="1870.2" x2="2942.0" y2="1870.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2771.0" y1="1863.8" x2="2942.0" y2="1863.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2589.0" y1="1863.8" x2="2418.0" y2="1863.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2589.0" y1="1870.2" x2="2418.0" y2="1870.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1470.0" y1="1923.0" x2="1622.0" y2="1923.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1274.0" y1="1919.8" x2="1128.0" y2="1919.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1274.0" y1="1926.2" x2="1128.0" y2="1926.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1669.8" y1="1281.0" x2="1519.6" y2="1170.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1770.2" y1="1281.0" x2="1920.4" y2="1170.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1667.1" y1="1355.0" x2="1510.0" y2="1465.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1288.0" y1="1272.0" x2="1288.0" y2="1219.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1629.0" y1="1016.0" x2="1567.4" y2="1016.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2152.0" y1="1364.0" x2="2152.0" y2="1412.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2115.4" y1="1605.2" x2="2205.2" y2="1601.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1637.2" y1="1624.1" x2="1546.7" y2="1628.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="913.9" y1="329.0" x2="831.5" y2="248.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="982.4" y1="329.0" x2="1053.6" y2="242.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="338.0" y1="636.0" x2="224.5" y2="611.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="338.0" y1="683.5" x2="229.8" y2="712.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="767.6" y1="969.1" x2="894.2" y2="899.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="773.2" y1="1014.1" x2="907.0" y2="1071.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="345.0" y1="993.0" x2="257.4" y2="993.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="864.4" y1="1355.0" x2="747.5" y2="1464.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="901.7" y1="1355.0" x2="893.5" y2="1490.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="937.2" y1="1355.0" x2="1039.7" y2="1469.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="819.4" y1="1355.0" x2="751.6" y2="1384.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="332.0" y1="1290.3" x2="235.3" y2="1264.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="332.0" y1="1326.9" x2="238.8" y2="1334.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="348.1" y1="1359.0" x2="232.6" y2="1412.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="338.0" y1="1822.0" x2="242.0" y2="1822.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1655.4" y1="329.0" x2="1519.8" y2="251.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1720.0" y1="329.0" x2="1720.0" y2="222.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1783.0" y1="329.0" x2="1915.9" y2="250.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2385.6" y1="325.0" x2="2295.6" y2="237.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2445.6" y1="325.0" x2="2489.8" y2="221.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2532.0" y1="336.0" x2="2648.1" y2="302.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2532.0" y1="379.1" x2="2643.1" y2="393.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1797.6" y1="527.2" x2="1911.2" y2="517.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1784.1" y1="547.6" x2="1929.4" y2="578.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1622.0" y1="697.3" x2="1543.6" y2="693.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1622.0" y1="736.5" x2="1511.3" y2="775.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1640.2" y1="665.0" x2="1539.8" y2="618.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1686.7" y1="739.0" x2="1579.9" y2="857.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2438.0" y1="726.2" x2="2326.6" y2="702.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2438.0" y1="759.0" x2="2333.9" y2="771.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2475.4" y1="1022.6" x2="2324.0" y2="984.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2455.1" y1="1043.1" x2="2327.5" y2="1051.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2614.1" y1="1031.5" x2="2739.1" y2="1021.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3079.0" y1="706.0" x2="2986.7" y2="591.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3124.9" y1="706.0" x2="3164.5" y2="579.8" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3199.5" y1="706.0" x2="3267.4" y2="674.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2488.3" y1="1355.0" x2="2368.5" y2="1447.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2527.6" y1="1355.0" x2="2495.4" y2="1496.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2559.2" y1="1355.0" x2="2635.4" y2="1476.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2610.0" y1="1355.0" x2="2757.9" y2="1429.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2232.5" y1="1904.0" x2="2144.7" y2="1941.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2376.9" y1="1904.0" x2="2509.9" y2="1990.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2279.7" y1="1904.0" x2="2134.1" y2="2037.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2662.3" y1="1829.9" x2="2619.3" y2="1739.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2703.5" y1="1832.9" x2="2772.0" y2="1733.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3024.1" y1="1904.0" x2="2978.1" y2="2011.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="3069.1" y1="1904.0" x2="3153.8" y2="2011.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1688.3" y1="1960.0" x2="1595.8" y2="2067.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1724.5" y1="1960.0" x2="1741.1" y2="2095.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1762.3" y1="1960.0" x2="1886.9" y2="2069.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1783.4" y1="1886.0" x2="1925.7" y2="1803.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="986.4" y1="1964.0" x2="900.3" y2="2057.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1029.3" y1="1964.0" x2="1044.9" y2="2084.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1074.1" y1="1964.0" x2="1190.4" y2="2059.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="710.8" y1="690.4" x2="534.0" y2="668.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="870.1" y1="712.1" x2="1045.6" y2="731.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="870.8" y1="705.8" x2="1046.4" y2="725.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1121.6" y1="1045.5" x2="933.6" y2="1281.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1153.2" y1="960.0" x2="1153.2" y2="781.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1146.8" y1="960.0" x2="1146.8" y2="781.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1100.8" y1="699.0" x2="1026.5" y2="637.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1150.0" y1="699.0" x2="1150.0" y2="619.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1203.1" y1="699.0" x2="1261.1" y2="654.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="396.4" y1="620.0" x2="323.0" y2="551.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2060.0" y1="656.0" x2="1818.0" y2="683.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2060.0" y1="748.0" x2="1818.0" y2="720.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2060.0" y1="748.0" x2="2060.0" y2="811.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2870.0" y1="1272.0" x2="2634.0" y2="1299.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2870.0" y1="1364.0" x2="2634.0" y2="1336.5" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2961.0" y1="1318.0" x2="3028.0" y2="1318.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2229.0" y1="2130.0" x2="2271.0" y2="1904.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2411.0" y1="2130.0" x2="2369.0" y2="1904.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2320.0" y1="2176.0" x2="2320.0" y2="2231.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="153.0" y1="743.9" x2="100.1" y2="775.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="189.0" y1="748.9" x2="196.8" y2="796.1" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2522.4" y1="2032.6" x2="2483.9" y2="2082.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2560.7" y1="2032.0" x2="2603.7" y2="2077.7" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1953.0" y1="1126.1" x2="1963.0" y2="1078.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1998.9" y1="1155.0" x2="2000.8" y2="1155.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1071.0" y1="196.0" x2="1068.8" y2="147.0" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1121.3" y1="212.4" x2="1124.9" y2="211.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="909.8" y1="1536.5" x2="934.9" y2="1568.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="869.7" y1="1535.7" x2="843.6" y2="1560.9" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1699.8" y1="175.9" x2="1673.9" y2="147.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1740.2" y1="175.9" x2="1766.1" y2="147.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1457.4" y1="813.3" x2="1436.0" y2="852.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1431.2" y1="774.0" x2="1415.2" y2="767.4" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2503.1" y1="1543.2" x2="2524.7" y2="1581.6" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="2461.6" y1="1540.1" x2="2437.3" y2="1557.2" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1768.4" y1="2140.2" x2="1793.8" y2="2162.3" stroke="#6B6A66" stroke-width="1.7"/>
+<line x1="1727.9" y1="2141.8" x2="1703.7" y2="2176.0" stroke="#6B6A66" stroke-width="1.7"/>
+<rect x="1622.0" y="1281.0" width="196" height="74" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="1720" y="1312" text-anchor="middle" font-size="20" font-weight="700" fill="#3D3D3A">TRANSFER_HUB</text>
+<text x="1720" y="1337" text-anchor="middle" font-size="15" fill="#3D3D3A">轉乘站區</text>
+<rect x="854.0" y="329.0" width="196" height="74" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="952" y="360" text-anchor="middle" font-size="20" font-weight="700" fill="#3D3D3A">OPERATOR</text>
+<text x="952" y="385" text-anchor="middle" font-size="15" fill="#3D3D3A">營運單位</text>
+<rect x="338.0" y="620.0" width="196" height="74" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<text x="436" y="651" text-anchor="middle" font-size="20" font-weight="700" fill="#0F5A30">BUS_ROUTE</text>
+<text x="436" y="676" text-anchor="middle" font-size="15" fill="#0F5A30">公車路線</text>
+<rect x="806.0" y="1281.0" width="196" height="74" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<text x="904" y="1312" text-anchor="middle" font-size="20" font-weight="700" fill="#0F5A30">BUS_STOP</text>
+<text x="904" y="1337" text-anchor="middle" font-size="15" fill="#0F5A30">公車站牌</text>
+<rect x="332.0" y="1277.0" width="208" height="82" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<rect x="338.0" y="1283.0" width="196" height="70" fill="none" stroke="#1E8E4F" stroke-width="1.5"/>
+<text x="436" y="1312" text-anchor="middle" font-size="20" font-weight="700" fill="#0F5A30">BUS_POSITION</text>
+<text x="436" y="1337" text-anchor="middle" font-size="15" fill="#0F5A30">公車即時位置</text>
+<rect x="338.0" y="1785.0" width="196" height="74" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<text x="436" y="1816" text-anchor="middle" font-size="20" font-weight="700" fill="#0F5A30">BUS</text>
+<text x="436" y="1841" text-anchor="middle" font-size="15" fill="#0F5A30">公車（車輛）</text>
+<rect x="1622.0" y="329.0" width="196" height="74" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<text x="1720" y="360" text-anchor="middle" font-size="20" font-weight="700" fill="#3C3489">METRO_LINE</text>
+<text x="1720" y="385" text-anchor="middle" font-size="15" fill="#3C3489">捷運路線</text>
+<rect x="2324.0" y="325.0" width="208" height="82" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<rect x="2330.0" y="331.0" width="196" height="70" fill="none" stroke="#6E4BB0" stroke-width="1.5"/>
+<text x="2428" y="360" text-anchor="middle" font-size="20" font-weight="700" fill="#3C3489">HEADWAY</text>
+<text x="2428" y="385" text-anchor="middle" font-size="15" fill="#3C3489">班距</text>
+<rect x="1622.0" y="665.0" width="196" height="74" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<text x="1720" y="696" text-anchor="middle" font-size="20" font-weight="700" fill="#3C3489">METRO_STATION</text>
+<text x="1720" y="721" text-anchor="middle" font-size="15" fill="#3C3489">捷運站</text>
+<rect x="2438.0" y="710.0" width="196" height="74" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<text x="2536" y="741" text-anchor="middle" font-size="20" font-weight="700" fill="#143F75">TRA_TRAIN</text>
+<text x="2536" y="766" text-anchor="middle" font-size="15" fill="#143F75">臺鐵車次</text>
+<rect x="3008.0" y="706.0" width="208" height="82" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<rect x="3014.0" y="712.0" width="196" height="70" fill="none" stroke="#1F5FAD" stroke-width="1.5"/>
+<text x="3112" y="741" text-anchor="middle" font-size="20" font-weight="700" fill="#143F75">TRA_LIVE</text>
+<text x="3112" y="766" text-anchor="middle" font-size="15" fill="#143F75">臺鐵即時動態</text>
+<rect x="2438.0" y="1281.0" width="196" height="74" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<text x="2536" y="1312" text-anchor="middle" font-size="20" font-weight="700" fill="#143F75">TRA_STATION</text>
+<text x="2536" y="1337" text-anchor="middle" font-size="15" fill="#143F75">臺鐵車站</text>
+<rect x="2222.0" y="1830.0" width="196" height="74" fill="#FCEBDD" stroke="#E0661C" stroke-width="2"/>
+<text x="2320" y="1861" text-anchor="middle" font-size="20" font-weight="700" fill="#8A3A0C">THSR_STATION</text>
+<text x="2320" y="1886" text-anchor="middle" font-size="15" fill="#8A3A0C">高鐵車站</text>
+<rect x="2942.0" y="1830.0" width="196" height="74" fill="#FCEBDD" stroke="#E0661C" stroke-width="2"/>
+<text x="3040" y="1861" text-anchor="middle" font-size="20" font-weight="700" fill="#8A3A0C">THSR_TRAIN</text>
+<text x="3040" y="1886" text-anchor="middle" font-size="15" fill="#8A3A0C">高鐵車次</text>
+<rect x="1622.0" y="1886.0" width="196" height="74" fill="#FDF3D6" stroke="#C99200" stroke-width="2"/>
+<text x="1720" y="1917" text-anchor="middle" font-size="20" font-weight="700" fill="#6B4E00">BIKE_STATION</text>
+<text x="1720" y="1942" text-anchor="middle" font-size="15" fill="#6B4E00">YouBike 站</text>
+<rect x="920.0" y="1882.0" width="208" height="82" fill="#FDF3D6" stroke="#C99200" stroke-width="2"/>
+<rect x="926.0" y="1888.0" width="196" height="70" fill="none" stroke="#C99200" stroke-width="1.5"/>
+<text x="1024" y="1917" text-anchor="middle" font-size="20" font-weight="700" fill="#6B4E00">BIKE_STATUS</text>
+<text x="1024" y="1942" text-anchor="middle" font-size="15" fill="#6B4E00">YouBike 車數紀錄</text>
+<polygon points="1197.0,1318 1288,1272.0 1379.0,1318 1288,1364.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="1288" y="1324" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">BUS_IN_HUB</text>
+<polygon points="1629.0,1016 1720,970.0 1811.0,1016 1720,1062.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="1720" y="1022" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">METRO_IN_HUB</text>
+<polygon points="2061.0,1318 2152,1272.0 2243.0,1318 2152,1364.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="2152" y="1324" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">TRA_IN_HUB</text>
+<polygon points="1941.0,1609 2032,1563.0 2123.0,1609 2032,1655.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="2032" y="1615" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">THSR_IN_HUB</text>
+<polygon points="1629.0,1620 1720,1574.0 1811.0,1620 1720,1666.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="1720" y="1626" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">BIKE_IN_HUB</text>
+<polygon points="596.28,512 694,466.0 791.72,512 694,558.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="694" y="518" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">OPERATES_ROUTE</text>
+<polygon points="1242.76,366 1336,320.0 1429.24,366 1336,412.0" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="2"/>
+<text x="1336" y="372" text-anchor="middle" font-size="16" font-weight="700" fill="#3D3D3A">OPERATES_LINE</text>
+<polygon points="633.0,993 724,947.0 815.0,993 724,1039.0" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<text x="724" y="999" text-anchor="middle" font-size="16" font-weight="700" fill="#0F5A30">BUS_STOPS</text>
+<polygon points="345.0,993 436,947.0 527.0,993 436,1039.0" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<text x="436" y="999" text-anchor="middle" font-size="16" font-weight="700" fill="#0F5A30">SERVING</text>
+<polygon points="338.0,1576 436,1526.0 534.0,1576 436,1626.0" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<polygon points="356.0,1576 436,1535.0 516.0,1576 436,1617.0" fill="none" stroke="#1E8E4F" stroke-width="1.5"/>
+<text x="436" y="1582" text-anchor="middle" font-size="16" font-weight="700" fill="#0F5A30">REPORTS</text>
+<polygon points="1982.0,366 2080,316.0 2178.0,366 2080,416.0" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<polygon points="2000.0,366 2080,325.0 2160.0,366 2080,407.0" fill="none" stroke="#6E4BB0" stroke-width="1.5"/>
+<text x="2080" y="372" text-anchor="middle" font-size="16" font-weight="700" fill="#3C3489">HAS_HEADWAY</text>
+<polygon points="1629.0,534 1720,488.0 1811.0,534 1720,580.0" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<text x="1720" y="540" text-anchor="middle" font-size="16" font-weight="700" fill="#3C3489">METRO_STOPS</text>
+<polygon points="2445.0,1038 2536,992.0 2627.0,1038 2536,1084.0" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<text x="2536" y="1044" text-anchor="middle" font-size="16" font-weight="700" fill="#143F75">TRA_STOPS</text>
+<polygon points="2738.0,747 2836,697.0 2934.0,747 2836,797.0" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<polygon points="2756.0,747 2836,706.0 2916.0,747 2836,788.0" fill="none" stroke="#1F5FAD" stroke-width="1.5"/>
+<text x="2836" y="753" text-anchor="middle" font-size="16" font-weight="700" fill="#143F75">REPORTS_LIVE</text>
+<polygon points="3021.0,1038 3112,992.0 3203.0,1038 3112,1084.0" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<text x="3112" y="1044" text-anchor="middle" font-size="16" font-weight="700" fill="#143F75">AT_STATION</text>
+<polygon points="2589.0,1867 2680,1821.0 2771.0,1867 2680,1913.0" fill="#FCEBDD" stroke="#E0661C" stroke-width="2"/>
+<text x="2680" y="1873" text-anchor="middle" font-size="16" font-weight="700" fill="#8A3A0C">THSR_STOPS</text>
+<polygon points="1274.0,1923 1372,1873.0 1470.0,1923 1372,1973.0" fill="#FDF3D6" stroke="#C99200" stroke-width="2"/>
+<polygon points="1292.0,1923 1372,1882.0 1452.0,1923 1372,1964.0" fill="none" stroke="#C99200" stroke-width="1.5"/>
+<text x="1372" y="1929" text-anchor="middle" font-size="16" font-weight="700" fill="#6B4E00">HAS_STATUS</text>
+<ellipse cx="1492" cy="1150" rx="52.24000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1492" y="1156" text-anchor="middle" font-size="18" fill="#3D3D3A">Hub_ID</text>
+<line x1="1461.76" y1="1162" x2="1522.24" y2="1162" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1948" cy="1150" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1948" y="1156" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="1480" cy="1486" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1480" y="1492" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="1288" cy="1195" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1288" y="1201" text-anchor="middle" font-size="18" fill="#3D3D3A">Walk_time</text>
+<ellipse cx="1500" cy="1016" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1500" y="1022" text-anchor="middle" font-size="18" fill="#3D3D3A">Walk_time</text>
+<ellipse cx="2152" cy="1436" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2152" y="1442" text-anchor="middle" font-size="18" fill="#3D3D3A">Walk_time</text>
+<ellipse cx="2272" cy="1598" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2272" y="1604" text-anchor="middle" font-size="18" fill="#3D3D3A">Walk_time</text>
+<ellipse cx="1480" cy="1632" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1480" y="1638" text-anchor="middle" font-size="18" fill="#3D3D3A">Walk_time</text>
+<ellipse cx="808" cy="226" rx="77.44000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="808" y="232" text-anchor="middle" font-size="18" fill="#3D3D3A">Operator_ID</text>
+<line x1="752.56" y1="238" x2="863.44" y2="238" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1072" cy="220" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1072" y="226" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="170" cy="600" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="170" y="606" text-anchor="middle" font-size="18" fill="#3D3D3A">Route_ID</text>
+<line x1="129.68" y1="612" x2="210.32" y2="612" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="185" cy="725" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="185" y="731" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="930" cy="880" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="930" y="886" text-anchor="middle" font-size="18" fill="#3D3D3A">Sequence</text>
+<ellipse cx="950" cy="1090" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="950" y="1096" text-anchor="middle" font-size="18" fill="#3D3D3A">Direction</text>
+<ellipse cx="190" cy="993" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="190" y="999" text-anchor="middle" font-size="18" fill="#3D3D3A">Direction</text>
+<ellipse cx="724" cy="1486" rx="57.28000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="724" y="1492" text-anchor="middle" font-size="18" fill="#3D3D3A">Stop_ID</text>
+<line x1="688.72" y1="1498" x2="759.28" y2="1498" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="892" cy="1514" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="892" y="1520" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="1060" cy="1492" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1060" y="1498" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="712" cy="1402" rx="57.28000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="712" y="1408" text-anchor="middle" font-size="18" fill="#3D3D3A">Bearing</text>
+<ellipse cx="184" cy="1251" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="184" y="1257" text-anchor="middle" font-size="18" fill="#3D3D3A">GPS_time</text>
+<line x1="143.68" y1="1263" x2="224.32" y2="1263" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="178" cy="1340" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="178" y="1346" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="196" cy="1430" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="196" y="1436" text-anchor="middle" font-size="18" fill="#3D3D3A">Speed</text>
+<ellipse cx="190" cy="1822" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="190" y="1828" text-anchor="middle" font-size="18" fill="#3D3D3A">Plate</text>
+<line x1="164.8" y1="1834" x2="215.2" y2="1834" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1486" cy="232" rx="57.28000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1486" y="238" text-anchor="middle" font-size="18" fill="#3D3D3A">Line_ID</text>
+<line x1="1450.72" y1="244" x2="1521.28" y2="244" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1720" cy="198" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1720" y="204" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="1948" cy="232" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1948" y="238" text-anchor="middle" font-size="18" fill="#3D3D3A">Color</text>
+<ellipse cx="2272" cy="215" rx="77.44000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2272" y="221" text-anchor="middle" font-size="18" fill="#3D3D3A">Service_day</text>
+<line x1="2216.56" y1="227" x2="2327.44" y2="227" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="2500" cy="198" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2500" y="204" text-anchor="middle" font-size="18" fill="#3D3D3A">Start_time</text>
+<line x1="2449.6" y1="210" x2="2550.4" y2="210" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="2698" cy="288" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2698" y="294" text-anchor="middle" font-size="18" fill="#3D3D3A">End_time</text>
+<ellipse cx="2698" cy="400" rx="57.28000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2698" y="406" text-anchor="middle" font-size="18" fill="#3D3D3A">Minutes</text>
+<ellipse cx="1972" cy="512" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1972" y="518" text-anchor="middle" font-size="18" fill="#3D3D3A">Sequence</text>
+<ellipse cx="1984" cy="590" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1984" y="596" text-anchor="middle" font-size="18" fill="#3D3D3A">Run_time</text>
+<ellipse cx="1472" cy="690" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1472" y="696" text-anchor="middle" font-size="18" fill="#3D3D3A">Station_ID</text>
+<line x1="1421.6" y1="702" x2="1522.4" y2="702" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1470" cy="790" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1470" y="796" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="1500" cy="600" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1500" y="606" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="1560" cy="880" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<ellipse cx="1560" cy="880" rx="46.0" ry="18.0" fill="none" stroke="#8A8983" stroke-width="1.3"/>
+<text x="1560" y="886" text-anchor="middle" font-size="18" fill="#3D3D3A">Exits</text>
+<ellipse cx="2272" cy="691" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2272" y="697" text-anchor="middle" font-size="18" fill="#3D3D3A">Train_No</text>
+<line x1="2231.68" y1="703" x2="2312.32" y2="703" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="2266" cy="780" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2266" y="786" text-anchor="middle" font-size="18" fill="#3D3D3A">Train_type</text>
+<ellipse cx="2272" cy="971" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2272" y="977" text-anchor="middle" font-size="18" fill="#3D3D3A">Sequence</text>
+<ellipse cx="2266" cy="1055" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2266" y="1061" text-anchor="middle" font-size="18" fill="#3D3D3A">Arr_time</text>
+<ellipse cx="2800" cy="1016" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2800" y="1022" text-anchor="middle" font-size="18" fill="#3D3D3A">Dep_time</text>
+<ellipse cx="2968" cy="568" rx="77.44000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2968" y="574" text-anchor="middle" font-size="18" fill="#3D3D3A">Update_time</text>
+<line x1="2912.56" y1="580" x2="3023.44" y2="580" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="3172" cy="556" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="3172" y="562" text-anchor="middle" font-size="18" fill="#3D3D3A">Delay</text>
+<ellipse cx="3304" cy="657" rx="52.24000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="3304" y="663" text-anchor="middle" font-size="18" fill="#3D3D3A">Status</text>
+<ellipse cx="2340" cy="1470" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2340" y="1476" text-anchor="middle" font-size="18" fill="#3D3D3A">Station_ID</text>
+<line x1="2289.6" y1="1482" x2="2390.4" y2="1482" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="2490" cy="1520" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2490" y="1526" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="2650" cy="1500" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2650" y="1506" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="2800" cy="1450" rx="87.52000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2800" y="1456" text-anchor="middle" font-size="18" fill="#3D3D3A">Station_class</text>
+<ellipse cx="2100" cy="1960" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2100" y="1966" text-anchor="middle" font-size="18" fill="#3D3D3A">Station_ID</text>
+<line x1="2049.6" y1="1972" x2="2150.4" y2="1972" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="2540" cy="2010" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2540" y="2016" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="2110" cy="2060" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2110" y="2066" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="2608" cy="1716" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2608" y="1722" text-anchor="middle" font-size="18" fill="#3D3D3A">Arr_time</text>
+<ellipse cx="2788" cy="1710" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2788" y="1716" text-anchor="middle" font-size="18" fill="#3D3D3A">Dep_time</text>
+<ellipse cx="2968" cy="2035" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2968" y="2041" text-anchor="middle" font-size="18" fill="#3D3D3A">Train_No</text>
+<line x1="2927.68" y1="2047" x2="3008.32" y2="2047" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="3172" cy="2035" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="3172" y="2041" text-anchor="middle" font-size="18" fill="#3D3D3A">Direction</text>
+<ellipse cx="1576" cy="2091" rx="72.4" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1576" y="2097" text-anchor="middle" font-size="18" fill="#3D3D3A">Station_ID</text>
+<line x1="1525.6" y1="2103" x2="1626.4" y2="2103" stroke="#3D3D3A" stroke-width="1.5"/>
+<ellipse cx="1744" cy="2119" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1744" y="2125" text-anchor="middle" font-size="18" fill="#3D3D3A">Name</text>
+<ellipse cx="1912" cy="2091" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1912" y="2097" text-anchor="middle" font-size="18" fill="#3D3D3A">Location</text>
+<ellipse cx="1960" cy="1783" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1960" y="1789" text-anchor="middle" font-size="18" fill="#3D3D3A">Capacity</text>
+<ellipse cx="880" cy="2080" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="880" y="2086" text-anchor="middle" font-size="18" fill="#3D3D3A">Time</text>
+<line x1="859.84" y1="2092" x2="900.16" y2="2092" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="1048" cy="2108" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1048" y="2114" text-anchor="middle" font-size="18" fill="#3D3D3A">Rent</text>
+<ellipse cx="1216" cy="2080" rx="52.24000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1216" y="2086" text-anchor="middle" font-size="18" fill="#3D3D3A">Return</text>
+<rect x="1046.0" y="699.0" width="208" height="82" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<rect x="1052.0" y="705.0" width="196" height="70" fill="none" stroke="#1E8E4F" stroke-width="1.5"/>
+<text x="1150" y="734" text-anchor="middle" font-size="20" font-weight="700" fill="#0F5A30">BUS_ETA</text>
+<text x="1150" y="759" text-anchor="middle" font-size="15" fill="#0F5A30">公車預估到站</text>
+<polygon points="692.0,700 790,650.0 888.0,700 790,750.0" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<polygon points="710.0,700 790,659.0 870.0,700 790,741.0" fill="none" stroke="#1E8E4F" stroke-width="1.5"/>
+<text x="790" y="706" text-anchor="middle" font-size="16" font-weight="700" fill="#0F5A30">FOR_ROUTE</text>
+<polygon points="1052.0,1010 1150,960.0 1248.0,1010 1150,1060.0" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="2"/>
+<polygon points="1070.0,1010 1150,969.0 1230.0,1010 1150,1051.0" fill="none" stroke="#1E8E4F" stroke-width="1.5"/>
+<text x="1150" y="1016" text-anchor="middle" font-size="16" font-weight="700" fill="#0F5A30">AT_STOP</text>
+<ellipse cx="1000" cy="615" rx="67.36000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1000" y="621" text-anchor="middle" font-size="18" fill="#3D3D3A">Direction</text>
+<line x1="954.64" y1="627" x2="1045.36" y2="627" stroke="#3D3D3A" stroke-width="1.5" stroke-dasharray="5 4"/>
+<ellipse cx="1150" cy="595" rx="62.32000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1150" y="601" text-anchor="middle" font-size="18" fill="#3D3D3A">Est_time</text>
+<ellipse cx="1290" cy="632" rx="77.44000000000001" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1290" y="638" text-anchor="middle" font-size="18" fill="#3D3D3A">Update_time</text>
+<ellipse cx="300" cy="530" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="300" y="536" text-anchor="middle" font-size="18" fill="#3D3D3A">Fare</text>
+<polygon points="1969.0,702 2060,656.0 2151.0,702 2060,748.0" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="2"/>
+<text x="2060" y="708" text-anchor="middle" font-size="16" font-weight="700" fill="#3C3489">METRO_FARE</text>
+<ellipse cx="2060" cy="835" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2060" y="841" text-anchor="middle" font-size="18" fill="#3D3D3A">Price</text>
+<polygon points="2779.0,1318 2870,1272.0 2961.0,1318 2870,1364.0" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="2"/>
+<text x="2870" y="1324" text-anchor="middle" font-size="16" font-weight="700" fill="#143F75">TRA_FARE</text>
+<ellipse cx="3080" cy="1318" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="3080" y="1324" text-anchor="middle" font-size="18" fill="#3D3D3A">Price</text>
+<polygon points="2229.0,2130 2320,2084.0 2411.0,2130 2320,2176.0" fill="#FCEBDD" stroke="#E0661C" stroke-width="2"/>
+<text x="2320" y="2136" text-anchor="middle" font-size="16" font-weight="700" fill="#8A3A0C">THSR_FARE</text>
+<ellipse cx="2320" cy="2255" rx="52.0" ry="24.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2320" y="2261" text-anchor="middle" font-size="18" fill="#3D3D3A">Price</text>
+<ellipse cx="75" cy="790" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="75" y="795" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="200" cy="815" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="200" y="820" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="2470" cy="2100" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2470" y="2105" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="2620" cy="2095" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2620" y="2100" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="1967" cy="1060" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1967" y="1065" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="2040" cy="1159" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2040" y="1164" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="1068" cy="128" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1068" y="133" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="1163" cy="206" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1163" y="211" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="949" cy="1586" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="949" y="1591" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="826" cy="1578" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="826" y="1583" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="1658" cy="130" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1658" y="135" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="1782" cy="130" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1782" y="135" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="1426" cy="871" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1426" y="876" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="1385" cy="755" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1385" y="760" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="2535" cy="1600" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2535" y="1605" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="2415" cy="1573" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="2415" y="1578" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<ellipse cx="1813" cy="2179" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1813" y="2184" text-anchor="middle" font-size="15" fill="#3D3D3A">Zh_tw</text>
+<ellipse cx="1691" cy="2194" rx="40.0" ry="19.0" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.5"/>
+<text x="1691" y="2199" text-anchor="middle" font-size="15" fill="#3D3D3A">En</text>
+<text x="1908.2" y="663.2" text-anchor="middle" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Origin</text>
+<text x="1908.2" y="752.8" text-anchor="middle" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Destination</text>
+<text x="2721.8" y="1279.2" text-anchor="middle" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Origin</text>
+<text x="2721.8" y="1368.8" text-anchor="middle" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Destination</text>
+<text x="2247.2" y="1993.0" text-anchor="end" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Origin</text>
+<text x="2392.8" y="1993.0" text-anchor="start" font-size="16" font-style="italic" fill="#3D3D3A" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">Destination</text>
+<text x="1147.5" y="1309.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1433.3" y="1309.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="1737.0" y="924.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1737.0" y="1121.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="2292.5" y="1309.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2006.7" y="1309.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="2119.9" y="1672.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1965.6" y="1531.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="1737.0" y="1726.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1737.0" y="1530.1" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="770.9" y="456.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="600.2" y="553.2" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1193.5" y="357.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="1478.5" y="357.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="667.0" y="908.4" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="787.3" y="1080.2" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="453.0" y="899.7" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="453.0" y="1100.8" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="453.0" y="1679.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="453.0" y="1487.3" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1935.6" y="357.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="2222.6" y="357.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1737.0" y="457.8" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="1737.0" y="626.2" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2553.0" y="949.2" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="2553.0" y="1141.7" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2697.6" y="738.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="2967.3" y="738.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="3129.0" y="949.6" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2985.8" y="1088.4" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="2818.1" y="1858.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="2541.9" y="1858.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1515.2" y="1914.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="1229.4" y="1914.0" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="665.4" y="675.7" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="919.7" y="705.3" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="1070.8" y="1089.9" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">1</text>
+<text x="1167.0" y="920.1" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2004.1" y="653.2" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="2004.1" y="766.8" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2814.6" y="1269.3" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="2814.6" y="1382.7" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<text x="2222.0" y="2082.8" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">M</text>
+<text x="2418.0" y="2082.8" text-anchor="middle" font-size="22" font-weight="700" fill="#1F1F1D" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">N</text>
+<rect x="36" y="2010" width="640" height="370" rx="10" fill="#FFFFFF" stroke="#D3D1C7" stroke-width="1.3"/>
+<text x="56" y="2042" font-size="17" font-weight="700" fill="#3D3D3A">圖例</text>
+<rect x="56" y="2058" width="30" height="20" fill="#E6F4EC" stroke="#1E8E4F" stroke-width="1.6"/>
+<text x="94" y="2074" font-size="16" font-weight="400" fill="#3D3D3A">公車</text>
+<rect x="166" y="2058" width="30" height="20" fill="#EEEDFE" stroke="#6E4BB0" stroke-width="1.6"/>
+<text x="204" y="2074" font-size="16" font-weight="400" fill="#3D3D3A">捷運</text>
+<rect x="276" y="2058" width="30" height="20" fill="#E6EEF8" stroke="#1F5FAD" stroke-width="1.6"/>
+<text x="314" y="2074" font-size="16" font-weight="400" fill="#3D3D3A">臺鐵</text>
+<rect x="386" y="2058" width="30" height="20" fill="#FCEBDD" stroke="#E0661C" stroke-width="1.6"/>
+<text x="424" y="2074" font-size="16" font-weight="400" fill="#3D3D3A">高鐵</text>
+<rect x="496" y="2058" width="30" height="20" fill="#FDF3D6" stroke="#C99200" stroke-width="1.6"/>
+<text x="534" y="2074" font-size="16" font-weight="400" fill="#3D3D3A">YouBike</text>
+<polygon points="56,2110 74,2099 92,2110 74,2121" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="1.5"/>
+<text x="102" y="2116" font-size="16" font-weight="400" fill="#3D3D3A">灰色：轉乘站區與營運單位（跨運具）</text>
+<rect x="56" y="2138" width="34" height="22" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1.5"/><rect x="60" y="2142" width="26" height="14" fill="none" stroke="#5F5E5A"/>
+<text x="100" y="2155" font-size="16" font-weight="400" fill="#3D3D3A">弱實體</text>
+<polygon points="176,2149 196,2137 216,2149 196,2161" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="1.5"/><polygon points="184,2149 196,2142 208,2149 196,2156" fill="none" stroke="#5F5E5A"/>
+<text x="224" y="2155" font-size="16" font-weight="400" fill="#3D3D3A">辨識關係</text>
+<ellipse cx="356" cy="2149" rx="22" ry="12" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.4"/><ellipse cx="356" cy="2149" rx="17" ry="7" fill="none" stroke="#8A8983"/>
+<text x="386" y="2155" font-size="16" font-weight="400" fill="#3D3D3A">多值屬性</text>
+<text x="56" y="2194" font-size="16" font-weight="400" fill="#3D3D3A"><tspan text-decoration="underline">Key</tspan> 主鍵</text>
+<text x="176" y="2194" font-size="16" font-weight="400" fill="#3D3D3A">Key 部分鍵</text>
+<line x1="176" y1="2200" x2="206" y2="2200" stroke="#3D3D3A" stroke-width="1.4" stroke-dasharray="4 3"/>
+<line x1="316" y1="2185" x2="356" y2="2185" stroke="#6B6A66" stroke-width="1.7"/><line x1="316" y1="2191" x2="356" y2="2191" stroke="#6B6A66" stroke-width="1.7"/>
+<text x="364" y="2194" font-size="16" font-weight="400" fill="#3D3D3A">全部參與</text>
+<ellipse cx="78" cy="2232" rx="22" ry="12" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.4"/><line x1="66" y1="2242" x2="58" y2="2254" stroke="#6B6A66" stroke-width="1.2"/><line x1="90" y1="2242" x2="98" y2="2254" stroke="#6B6A66" stroke-width="1.2"/><ellipse cx="56" cy="2260" rx="13" ry="8" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.2"/><ellipse cx="100" cy="2260" rx="13" ry="8" fill="#FFFFFF" stroke="#8A8983" stroke-width="1.2"/>
+<text x="126" y="2248" font-size="16" font-weight="400" fill="#3D3D3A">複合屬性（Name = Zh_tw 中文 + En 英文）</text>
+<text x="56" y="2300" font-size="16" font-weight="400" fill="#3D3D3A">1、N、M：基數比（一對多、多對多）</text>
+<text x="56" y="2330" font-size="16" font-weight="400" fill="#3D3D3A"><tspan font-style="italic">Origin / Destination</tspan>：遞迴關係的角色（起站／迄站）</text>
+<text x="56" y="2362" font-size="15" font-weight="400" fill="#5F5E5A">同一站區內任兩站可步行轉乘；不在站區的站用 Location 空間查詢</text>
+</svg>

@@ -1,0 +1,108 @@
+services:
+  # ---- 平常開發：docker compose up，網頁在 http://localhost:5173 ----
+
+  # 車站資料庫（PostgreSQL + PostGIS）：地點搜尋、附近站點
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: transit
+      POSTGRES_PASSWORD: transit
+      POSTGRES_DB: transit
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transit -d transit"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # 快取（Redis）：TDX 的車站、路線、時刻表，以及路線規劃、地址查詢的結果
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1", "--appendonly", "no"]
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  # 後端 API（FastAPI）：http://localhost:8000/docs 可以測試每支 API
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://transit:transit@db:5432/transit
+      REDIS_URL: redis://redis:6379/0
+      TDX_CACHE_DIR: /tdx-cache
+      STATIC_DIR: /app/static
+      # Windows 的資料夾掛進 Docker 收不到存檔通知，改用輪詢：改了後端程式才會自動重啟
+      WATCHFILES_FORCE_POLLING: "true"
+    # 開發用：直接掛載程式碼，存檔後伺服器會自動重啟
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/tests:/app/tests
+      - ./frontend/dist:/app/static
+      - ./tdx-cache:/tdx-cache
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  # 前端（React + Vite）：http://localhost:5173，改了 frontend/src 存檔就會自動更新
+  # 第一次啟動要下載套件，大約 1～3 分鐘
+  web:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      API_URL: http://api:8000
+      CHOKIDAR_USEPOLLING: "1"
+    volumes:
+      - ./frontend:/app
+      - node-modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install --no-audit --no-fund && npm run dev"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # ---- 選用 ----
+
+  # 資料紀錄器（分析用）→ docker compose --profile record up -d recorder
+  # 分析一：docker compose run --rm recorder python -m app.analyze_tra
+  recorder:
+    profiles: ["record"]
+    build: .
+    env_file: .env
+    environment:
+      RECORD_DIR: /records
+      REDIS_URL: redis://redis:6379/0
+      TDX_CACHE_DIR: /tdx-cache
+    volumes:
+      - ./backend/app:/app/app
+      - ./records:/records
+      - ./tdx-cache:/tdx-cache
+    command: python -m app.recorder
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  # 讓手機用 https 網址連到你電腦上的 App（安裝到主畫面、定位都需要 https）
+  # 先建置正式版：docker compose run --rm web npm run build
+  # 再開通道：docker compose --profile share up，網址會出現在記錄裡（…trycloudflare.com）
+  # 這個網址任何人都能連，測完就關掉（Ctrl + C）
+  share:
+    profiles: ["share"]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://api:8000"]
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  redis-data:
+  node-modules:
