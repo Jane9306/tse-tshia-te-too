@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>tse tshia te too 坐車地圖</title>
+  <meta name="description" content="輸入出發地和目的地，規劃公車、捷運、台鐵、高鐵、YouBike 的轉乘行程，並查看即時車輛位置">
+  <meta name="theme-color" content="#1C2A32">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="坐車地圖">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <!-- OpenLayers（課堂講義的 CDN 寫法） -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.11.0/ol.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app" data-tab="search" data-map="on">
+    <aside class="panel">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <h1 class="brand-name">
+          <span class="brand-tl" lang="nan-Latn-tailo">tse tshia te too</span>
+          <span class="brand-zh">坐車地圖</span>
+        </h1>
+      </header>
+
+      <nav class="tabbar" aria-label="主要功能">
+        <button type="button" class="tab" data-tab="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>查詢</span>
+        </button>
+        <button type="button" class="tab" data-tab="map">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg><span>地圖</span>
+        </button>
+        <button type="button" class="tab" data-tab="trips">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>行程</span>
+          <span class="tab-count" id="trips-count" hidden></span>
+        </button>
+      </nav>
+
+      <p class="notice" id="notice" role="alert" hidden></p>
+
+      <div class="panel-body is-cards" id="panel-body">
+        <!-- 查詢：表單 + 結果（journey.js） -->
+        <section data-view="search" id="view-search">
+          <div id="search-form"></div>
+          <p class="error" id="search-error" role="alert" hidden></p>
+          <div id="journey-results"></div>
+        </section>
+        <!-- 地圖：即時車輛、底圖、附近站點（app.js、live.js） -->
+        <section data-view="map" id="view-map" class="live" hidden></section>
+        <!-- 行程：儲存的行程、常用地點（trips.js） -->
+        <section data-view="trips" id="view-trips" hidden></section>
+        <!-- 車站看板（board.js） -->
+        <section data-view="board" id="view-board" hidden></section>
+        <!-- 公車路線動態、列車時刻表（board.js） -->
+        <section data-view="sheet" id="view-sheet" hidden></section>
+      </div>
+    </aside>
+
+    <main class="map-wrap">
+      <div id="map" class="map"></div>
+      <p class="map-loading" id="map-loading" hidden></p>
+      <button type="button" class="map-close" id="map-close" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>收起地圖
+      </button>
+    </main>
+  </div>
+  <noscript>這個 App 需要開啟 JavaScript。</noscript>
+
+  <!-- jQuery、OpenLayers（課堂講義的 CDN 寫法） -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ol@v10.11.0/dist/ol.js"></script>
+  <!-- 自己寫的程式：順序有關係，core.js 要在最前面、app.js 在最後面 -->
+  <script src="js/core.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/place-input.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/journey.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

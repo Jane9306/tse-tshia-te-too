@@ -1,0 +1,75 @@
+# tse tshia te too 坐車地圖
+# 啟動：docker compose up（第一次會下載映像檔、建立資料庫，要等幾分鐘）
+#   網站        http://localhost:8080
+#   phpMyAdmin  http://localhost:10011（帳號 transit，密碼見 .env 的 DB_PASSWORD，預設 transit）
+name: tse-tshia-te-too
+
+services:
+  # 網站：PHP 內建伺服器（同時處理 8 個請求）
+  web:
+    build: ./image
+    ports:
+      - "8080:80"
+    env_file: .env
+    environment:
+      DB_HOST: db
+      PHP_CLI_SERVER_WORKERS: "8"
+    volumes:
+      - ./image/src:/app/src
+      - ./image/lib:/app/lib
+      - ./image/tools:/app/tools
+      - ./sql:/app/sql
+      - cache:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 建立車站資料庫：每次啟動跑一次，做完就結束（最近做過的步驟會跳過）
+  seed:
+    build: ./image
+    env_file: .env
+    environment:
+      DB_HOST: db
+    volumes:
+      - ./image/lib:/app/lib
+      - ./image/tools:/app/tools
+      - ./sql:/app/sql
+      - cache:/app/data
+    command: ["php", "/app/tools/seed.php"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 資料庫：MariaDB（第一次啟動時自動執行 sql/schema.sql 建立資料表）
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-webgis}
+      MARIADB_DATABASE: transit
+      MARIADB_USER: transit
+      MARIADB_PASSWORD: ${DB_PASSWORD:-transit}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  # 用網頁管理資料庫（上課用過的 phpMyAdmin）
+  phpmyadmin:
+    image: phpmyadmin:5
+    ports:
+      - "10011:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  dbdata:   # 資料庫的檔案
+  cache:    # TDX 存檔、快取（重新啟動還在，不用重抓）
