@@ -1,0 +1,71 @@
+<?php
+// 路線詳細頁、車站看板、北捷擁擠度
+require_once LIB_DIR . '/boards.php';
+require_once __DIR__ . '/test_open_bus.php';
+
+function test_crowd_parse()
+{
+    $rows = trtc_parse_crowd([
+        ['TrainNumber' => '132', 'CNL' => '013/014', 'CID' => '1', 'StationID' => 'r11', 'Cart1L' => '1', 'Cart2L' => '2', 'Cart3L' => '4',
+            'Cart4L' => '1', 'Cart5L' => '1', 'Cart6L' => '9', 'utime' => '2022-11-09 14:38:19'],
+        ['TrainNumber' => '198,129', 'CID' => '1', 'DU' => '下行', 'StationID' => 'BR20', 'Car1' => '1', 'Car2' => '3', 'Car3' => '1', 'Car4' => '1'],
+        ['TrainNumber' => '1', 'StationID' => '', 'Car1' => '1'],
+    ]);
+    eq(count($rows), 2);
+    eq([$rows[0]['station'], $rows[0]['cars']], ['R11', [1, 2, 4, 1, 1, 4]], '站號轉大寫、等級限制在 1～4');
+    eq($rows[1]['cars'], [1, 3, 1, 1], '文湖線 4 節車廂');
+}
+
+function test_attach_crowd()
+{
+    $st = fn($ids) => array_map(fn($id) => ['id' => $id], $ids);
+    $dirs = [
+        ['stations' => $st(['R10', 'R11', 'R12']), 'trains' => [['pos' => 1.0, 'at' => true, 'next' => 1, 'crowd' => null]]],
+        ['stations' => $st(['R12', 'R11', 'R10']), 'trains' => [['pos' => 0.6, 'at' => false, 'next' => 1, 'crowd' => null]]],
+    ];
+    metro_attach_crowd($dirs, [['station' => 'R11', 'cid' => '2', 'cars' => [3, 3, 3, 3, 3, 3]]]);
+    eq($dirs[0]['trains'][0]['crowd'], [3, 3, 3, 3, 3, 3], 'CID 2 是往站號大的方向');
+    eq($dirs[1]['trains'][0]['crowd'], null);
+}
+
+function test_bus_sheet_open_data()
+{
+    reset_state();
+    fake_http(sample_tdx());
+    fake_open_bus();
+    $s = bus_sheet('Taipei', 'TPE10132', '307');
+    eq([$s['route'], $s['source'], count($s['directions'])], ['307', 'open', 2]);
+    $d0 = $s['directions'][0];
+    eq([$d0['headsign'], array_column($d0['stops'], 'seconds')], ['臺北車站', [null, 45, 300]]);
+    eq($d0['stops'][1]['buses'], [['plate' => 'EAL-0001', 'at' => true]]);
+    eq($s['directions'][1]['stops'][0]['status'], 3, '末班駛離');
+}
+
+function test_metro_line_sheet()
+{
+    reset_state();
+    $d = metro_fixture();
+    fake_http(['v2/Rail/Metro/Station/KRTC' => $d['stations'], 'v2/Rail/Metro/S2STravelTime/KRTC' => $d['s2s'],
+        'v2/Rail/Metro/Frequency/KRTC' => $d['frequency'], 'v2/Rail/Metro/Line/KRTC' => $d['lines']]);
+    $GLOBALS['METRO_BUILD_INLINE'] = true;
+    $s = metro_line_sheet('KRTC', 'BL');
+    eq([$s['name'], count($s['directions']), $s['directions'][0]['headsign'], $s['directions'][1]['headsign']], ['板南線', 2, '站4', '站1']);
+    eq(count($s['directions'][0]['trains']), 3, '同方向三班車');
+    foreach ($s['directions'][0]['stations'] as $st) {
+        check($st['eta'] === null || $st['eta'] >= 0, '倒數不會是負的');
+    }
+    eq($s['directions'][0]['stations'][0]['eta'], 0, '起點有車停著');
+}
+
+function test_rail_station_board()
+{
+    reset_state();
+    require_once __DIR__ . '/test_rail.php';
+    $routes = tra_fixture();
+    fake_http($routes);
+    putenv('FAKE_NOW=2026-11-25T23:40:00+08:00');
+    $rows = rail_station_board('tra', '1010');
+    putenv('FAKE_NOW=2026-11-25T08:00:00+08:00');
+    eq(count($rows), 1);
+    eq([$rows[0]['time'], $rows[0]['no'], $rows[0]['to'], $rows[0]['est']], ['23:56', '152', '板橋', '23:59']);
+}
