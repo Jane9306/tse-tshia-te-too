@@ -1547,3 +1547,29 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .stops li.stop.is-ride { background: color-mix(in srgb, var(--bus) 12%, transparent); }
 .stops li.stop.is-ride .stop-name, .stops li.stop.is-ride b { font-weight: 700; }
 .bus-fleet.is-empty { font-size: var(--fs-s); color: var(--ink-soft); }
+
+/* =========================================================
+   分段按鈕（現在出發／指定出發／指定抵達、規劃行程／查路線、大眾運輸／步行、去程／返程）
+   iOS 分段控制的樣子：選項貼在一起、一樣寬；選到的那格是一塊白色滑塊，剛好嵌在灰色軌道裡；
+   沒選到的選項之間有一條細分隔線（緊鄰選到那格的分隔線藏起來）
+   ========================================================= */
+.seg { gap: 0; padding: 3px; border-radius: 999px; background: var(--wash); }
+.seg > button, .seg > .seg-btn {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 36px; margin: 0; padding: 0 8px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft);
+  font-size: var(--fs-s); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.seg > button + button::before {
+  content: ''; position: absolute; left: 0; top: 28%; bottom: 28%; width: 1px; background: var(--rule);
+  transition: opacity var(--dur-ui) var(--ease);
+}
+.seg > button.is-on, .seg > button[aria-selected="true"] {
+  background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgb(14 28 38 / .14), 0 0 0 .5px rgb(14 28 38 / .06);
+}
+.seg > button.is-on::before, .seg > button.is-on + button::before,
+.seg > button[aria-selected="true"]::before, .seg > button[aria-selected="true"] + button::before { opacity: 0; }
+@media (pointer: coarse) { .seg > button, .seg > .seg-btn { min-height: 44px; } }
+/* 大眾運輸／步行：也做成貼在一起的分段（選到的是深色滑塊） */
+.travel-seg { gap: 0; padding: 3px; margin: 0 0 10px; border-radius: 999px; background: var(--wash); }
+.travel-seg > button { flex: 1 1 0; margin: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none; }
+.mobile-top .travel-seg { padding-top: 3px; margin-top: 10px; }

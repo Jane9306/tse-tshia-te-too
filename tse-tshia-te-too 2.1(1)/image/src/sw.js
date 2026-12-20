@@ -1,7 +1,7 @@
 // Service worker：讓 App 可以安裝到手機，沒網路時也能打開畫面、看儲存的行程。
 // 網頁本體「先上網抓新版，抓不到才用快取」；打包後的程式檔（/assets/）檔名會變，直接用快取。
 // 即時資料（/api/）和地圖圖磚一律不快取，避免看到舊的車輛位置。
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL = `shell-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 const SHELL_FILES = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
@@ -39,7 +39,8 @@ self.addEventListener('fetch', (event) => {
 async function networkFirst(req) {
   const cache = await caches.open(SHELL);
   try {
-    const res = await fetch(req);
+    // no-cache：每次都問伺服器有沒有新版（沒變只回 304，很快）；更新程式後重新整理就會看到新版，不用清快取
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch {
