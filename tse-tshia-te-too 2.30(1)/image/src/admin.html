@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>後台・坐車地圖</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+  <header class="admin-top">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <h1>後台</h1>
+    <span class="admin-updated" id="updated"></span>
+    <a class="pop-btn admin-link" href="./">回到地圖</a>
+    <button type="button" class="pop-btn" id="logout" hidden>登出</button>
+  </header>
+  <main class="admin-main" id="main">
+    <form class="admin-login card" id="login" hidden>
+      <h2>登入</h2>
+      <label class="field">密碼<input type="password" id="password" autocomplete="current-password" required></label>
+      <button type="submit" class="btn-primary">登入</button>
+      <p class="error" id="login-error" hidden></p>
+    </form>
+    <div class="admin-grid" id="report" hidden></div>
+  </main>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
