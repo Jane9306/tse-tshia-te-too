@@ -1,0 +1,842 @@
+// 路線詳細頁與車站看板（都在面板裡打開，左上角「返回」回到原本的分頁）
+//  - 公車整條路線：像「等公車」，每站幾分鐘到站、公車在哪一站，可以切換去返程（api/bus_sheet.php）
+//  - 捷運整條線：像北捷 App，每站下一班車倒數、列車在哪、車廂擁擠度（api/metro_line.php）
+//  - 臺鐵、高鐵這班車的時刻表（api/train.php）
+//  - 車站看板：火車接下來的班次、捷運每個方向、公車每條路線幾分到站、YouBike 可借可還（api/board.php）
+(function (App) {
+  'use strict';
+
+  var REFRESH = { bus: 20, metro: 15, train: 30, board: 20, flight: 60, airspace: 60, ship: 120 };
+  var STATUS_TEXT = { 1: '尚未發車', 2: '交管不停', 3: '末班已過', 4: '今日停駛' };
+  var CROWD = { 1: '舒適', 2: '普通', 3: '略擠', 4: '擁擠' };
+  var ROW_H = 56;
+
+  var current = null;  // 目前打開的頁面 { kind, params, dir, timer, token, data }
+  var token = 0;
+
+  function h(tag, attrs, kids) { return App.h(tag, attrs, kids); }
+
+  // ---------- 共用 ----------
+  function header(opts) {
+    var back = h('button', { type: 'button', class: 'sheet-back', 'aria-label': '返回', onclick: function () { close(); } },
+      App.icon('M15 5l-7 7 7 7'));
+    var refresh = h('span', { class: 'sheet-updated', id: 'sheet-updated' });
+    return h('div', { class: 'sheet-top', 'data-drag': '' }, [back, refresh]);
+  }
+
+  function segmented(labels, active, onPick) {
+    var wrap = h('div', { class: 'seg', role: 'tablist' });
+    labels.forEach(function (label, i) {
+      wrap.appendChild(h('button', { type: 'button', role: 'tab', class: 'seg-btn', 'aria-selected': i === active ? 'true' : 'false',
+        onclick: function () { onPick(i); } }, label));
+    });
+    return wrap;
+  }
+
+  /** 公車到站時間：幾分、進站中、尚未發車…（回傳文字和樣式） */
+  function busEta(stop) {
+    if (stop.seconds != null && stop.seconds >= 0) {
+      if (stop.seconds < 60) return { text: '進站中', cls: 'is-now' };
+      if (stop.seconds < 180) return { text: '將到站', cls: 'is-soon' };
+      return { text: Math.round(stop.seconds / 60) + ' 分', cls: '' };
+    }
+    if (stop.status === 1 && stop.next_time) return { text: stop.next_time, cls: 'is-idle' };
+    if (stop.status && STATUS_TEXT[stop.status]) return { text: STATUS_TEXT[stop.status], cls: 'is-idle' };
+    return { text: '—', cls: 'is-idle' };
+  }
+
+  /** 到站時間：live（北捷列車到站資訊）顯示到秒、每秒倒數；推估的只顯示幾分 */
+  function waitText(seconds, live, src) {
+    if (seconds == null) return { text: '—', cls: 'is-idle', label: '暫無到站資訊' };
+    if (live) return liveText(seconds);
+    var est = src === 'estimate';  // 依時刻表、班距推估：寫「約」
+    if (seconds < 45) return { text: est ? '即將進站' : '進站', cls: 'is-now' };
+    return { text: (est ? '約 ' : '') + Math.max(1, Math.round(seconds / 60)) + ' 分', cls: seconds < 150 ? 'is-soon' : '' };
+  }
+  var STALE_MS = 90000;  // 拿到資料超過 90 秒還沒更新：停止逐秒倒數，改顯示「約幾分」
+  function liveText(seconds) {
+    var s = Math.max(0, Math.round(seconds));
+    if (s <= 10) return { text: '進站', cls: 'is-now' };
+    var m = Math.floor(s / 60), r = s % 60;
+    return { text: m ? m + ' 分 ' + (r < 10 ? '0' : '') + r + ' 秒' : r + ' 秒', cls: s < 150 ? 'is-soon' : '' };
+  }
+  /** 倒數的數字：記下拿到資料的時間，之後每秒自己減 */
+  function countEl(seconds, live, extraClass, src) {
+    var w = waitText(seconds, live, src);
+    var el = h('span', { class: 'count ' + (extraClass || w.cls), title: w.label || null, 'aria-label': w.label || null }, w.text);
+    if (live && seconds != null) {
+      el.className += ' js-cd';
+      el.dataset.eta = seconds;
+      el.dataset.t0 = Date.now();
+      if (extraClass) el.dataset.keep = extraClass;
+    }
+    return el;
+  }
+  setInterval(function () {
+    var now = Date.now();
+    if (document.hidden) return;
+    document.querySelectorAll('.js-cd').forEach(function (el) {
+      var left = Number(el.dataset.eta) - (now - Number(el.dataset.t0)) / 1000;
+      if (now - Number(el.dataset.t0) > STALE_MS) {  // 資料舊了：不再假裝到秒
+        var est = waitText(Math.max(0, left), false, 'estimate');
+        el.textContent = est.text;
+        el.className = 'count ' + (el.dataset.keep || est.cls) + ' is-stale';
+        el.title = '即時資料超過一分半沒更新';
+        return;
+      }
+      var w = liveText(left);
+      if (el.textContent !== w.text) el.textContent = w.text;
+      var cls = 'count js-cd ' + (el.dataset.keep || w.cls);
+      if (el.className !== cls) el.className = cls;
+    });
+  }, 1000);
+
+  function crowdBars(cars, prefix) {
+    if (!cars || !cars.length) return null;
+    var worst = Math.max.apply(null, cars);
+    return h('span', { class: 'crowd', title: (prefix ? prefix + '列車的' : '') + '車廂擁擠度：' + cars.map(function (c) { return CROWD[c]; }).join('、') }, [
+      h('span', { class: 'crowd-cars', 'aria-hidden': 'true' }, cars.map(function (c) { return h('i', { class: 'lv' + c }); })),
+      h('span', { class: 'crowd-label lv' + worst }, CROWD[worst])
+    ]);
+  }
+
+  function setUpdated(text) { $('#sheet-updated').removeClass('is-stale').text(text || ''); }
+
+  function show() {
+    App.showView('sheet');
+    if (App.sheet) App.sheet.snap(App.sheet.isWide() ? 'half' : 'half');
+  }
+
+  /** 打開路線頁前的樣子：返回時回到同一個畫面、同一個捲動位置、同樣的面板高度和地圖視野 */
+  var ret = null;
+  function remember() {
+    var vis = $('#panel-body > section').filter(function () { return !this.hidden; })[0];
+    ret = { view: vis ? vis.dataset.view : App.state.tab, scroll: $('#panel-body').scrollTop(),
+      snap: App.sheet ? App.sheet.current() : null, map: App.map.saveView() };
+  }
+
+  /** 路線圖 → 車站看板：上一層記在 stack，返回時回到路線圖 */
+  var stack = [];
+  function navName() { return 'sheet' + stack.length; }
+
+  function close(fromNav) {
+    if (stack.length) {  // 從路線圖點進來的車站看板：回到路線圖
+      if (fromNav !== true) App.nav.done(navName());
+      var prev = stack.pop();
+      stop();
+      current = null;
+      openSheet(prev.kind, prev.params, prev);
+      return;
+    }
+    if (fromNav !== true) App.nav.done(navName());
+    stop();
+    current = null;
+    clearFlightLayer();
+    if (App.live) { App.live.clearRoute(); App.live.selectFlight(null); }
+    var r = ret;
+    ret = null;
+    if (r && r.view !== 'sheet') {
+      App.showView(r.view);
+      if (App.sheet && r.snap) App.sheet.snap(r.snap);
+      $('#panel-body').scrollTop(r.scroll);
+      setTimeout(function () { $('#panel-body').scrollTop(r.scroll); }, 380);  // 面板高度動畫結束後再對一次
+      App.map.restoreView(r.map);
+      setTimeout(App.map.updateSize, 50);
+    } else {
+      App.showView(App.state.tab);
+      App.layout();
+    }
+  }
+
+  function stop() {
+    if (current && current.timer) clearTimeout(current.timer);
+  }
+
+  function schedule(fn) {
+    var c = current;
+    if (!c) return;
+    clearTimeout(c.timer);
+    c.timer = setTimeout(function () { if (current === c && !document.hidden) fn(); else if (current === c) schedule(fn); }, REFRESH[c.kind] * 1000);
+  }
+
+  /** 第一次載入完才移動地圖；如果使用者在載入時已經自己拖過地圖，就不要把鏡頭拉走 */
+  function autoFit(fn) { if (!current || !App.map.movedSince(current.openedAt)) fn(); }
+
+  function errorBox(msg, retry) {
+    return h('div', { class: 'sheet-error' }, [h('p', null, msg), retry ? h('button', { type: 'button', class: 'pop-btn', onclick: retry }, '再試一次') : null]);
+  }
+
+  function open(kind, params, nested) {
+    if (!current) { remember(); stack = []; }
+    else if (nested) stack.push({ kind: current.kind, params: current.params, dir: current.dir, scroll: $('#panel-body').scrollTop() });
+    App.nav.push(navName(), function () { if (current) close(true); });
+    stop();
+    current = { kind: kind, params: params, dir: params.direction || 0, token: ++token, timer: null, data: null, openedAt: Date.now() };
+    var $sec = $('#view-sheet').empty().append(header(), h('div', { class: 'sheet-body', id: 'sheet-body' }, h('p', { class: 'sheet-loading' }, '讀取中…')));
+    show();
+    load();
+    return $sec;
+  }
+  /** 回到上一層（不再記一次、不再推一筆歷史） */
+  function openSheet(kind, params, prev) {
+    current = { kind: kind, params: params, dir: prev.dir || 0, token: ++token, timer: null, data: null, openedAt: Date.now(), restoreScroll: prev.scroll };
+    $('#view-sheet').empty().append(header(), h('div', { class: 'sheet-body', id: 'sheet-body' }, h('p', { class: 'sheet-loading' }, '讀取中…')));
+    show();
+    load();
+  }
+  /** 路線圖上點某一站：打開那一站的看板（上一層是路線圖） */
+  function stationBoard(place) {
+    if (!place || !place.id) return;
+    App.board.open(place, true);
+  }
+
+  function load() {
+    var c = current;
+    if (!c) return;
+    var req;
+    if (c.kind === 'bus') req = App.api('bus_sheet.php', { city: c.params.city, route: c.params.route, route_id: c.params.routeId || '', stop: c.params.ride ? c.params.ride.from || '' : '' });
+    else if (c.kind === 'metro') req = App.api('metro_line.php', { operator: c.params.operator, line: c.params.line });
+    else if (c.kind === 'train') req = App.api('train.php', { system: c.params.system, no: c.params.no });
+    else if (c.kind === 'flight' || c.kind === 'airspace') req = App.api('flights.php', {});
+    else if (c.kind === 'ship') req = App.api('ships.php', {});
+    else req = App.api('board.php', { id: c.params.id });
+    req.then(function (data) {
+      if (current !== c) return;
+      var first = !c.data;
+      c.data = data;
+      c.okAt = new Date().toISOString();
+      render(first);
+      if (first && c.restoreScroll != null) { $('#panel-body').scrollTop(c.restoreScroll); c.restoreScroll = null; }  // 從車站看板回到路線圖：同一個位置
+      else if (first) scrollToRide();
+      setUpdated(App.fmt.time(c.okAt) + ' 更新');
+      schedule(load);
+    }, function (err) {
+      if (current !== c) return;
+      if (!c.data) $('#sheet-body').empty().append(errorBox(err.loading ? err.message : '讀取失敗：' + err.message, load));
+      else {  // 保留上次的資料，寫清楚是幾點的、現在連不上
+        $('#sheet-updated').empty().addClass('is-stale').append(
+          document.createTextNode('顯示 ' + App.fmt.time(c.okAt) + ' 的資料・更新失敗 '),
+          h('button', { type: 'button', class: 'link-btn', onclick: function () { $('#sheet-updated').removeClass('is-stale'); load(); } }, '重試'));
+      }
+      schedule(load);
+    });
+  }
+
+  function render(first) {
+    var c = current;
+    var body = $('#sheet-body');
+    var scroll = $('#panel-body').scrollTop();
+    if (c.kind === 'bus') renderBus(body, c, first);
+    else if (c.kind === 'metro') renderMetro(body, c, first);
+    else if (c.kind === 'train') renderTrain(body, c, first);
+    else if (c.kind === 'flight') renderFlight(body, c, first);
+    else if (c.kind === 'airspace') renderAirspace(body, c, first);
+    else if (c.kind === 'ship') renderShip(body, c, first);
+    else renderBoard(body, c, first);
+    if (!first) $('#panel-body').scrollTop(scroll);
+  }
+
+  // ---------- 公車整條路線 ----------
+  function renderBus(body, c, first) {
+    var d = c.data;
+    var dirs = d.directions;
+    if (!dirs.length) { body.empty().append(errorBox('找不到這條路線的站牌')); return; }
+    if (first && c.params.ride) {  // 從行程點進來：選「上車站在下車站前面」的那個方向
+      dirs.forEach(function (x, i) { if (rideRange({ stations: x.stops }, c.params.ride)) c.dir = i; });
+    }
+    if (c.dir >= dirs.length) c.dir = 0;
+    var dir = dirs[c.dir];
+    var color = App.modes.info('bus').color;
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      h('span', { class: 'route-badge', style: { '--c': color } }, d.route),
+      h('div', { class: 'sheet-title' }, [h('h2', null, '往 ' + dir.headsign), h('p', { class: 'muted' }, [d.city === 'InterCity' ? '公路客運' : '公車', d.operator].filter(Boolean).join('・'))])
+    ]);
+    var seg = dirs.length > 1 ? segmented(dirs.map(function (x) { return '往 ' + x.headsign; }), c.dir, function (i) {
+      c.dir = i; render(true);
+    }) : null;
+    var list = h('ol', { class: 'stops', style: { '--c': color } });
+    var firstBus = null;
+    dir.stops.forEach(function (st, i) {
+      var eta = busEta(st);
+      var buses = (st.buses || []).map(function (b) {
+        return h('span', { class: 'bus-tag' }, [App.vehicles ? h('span', { class: 'bus-tag-ico', 'aria-hidden': 'true' }, App.vehicles.glyph('bus', '#FFF', color, 10)) : null, b.plate]);
+      });
+      if (buses.length && firstBus === null) firstBus = i;
+      list.appendChild(h('li', { class: 'stop' + (buses.length ? ' has-bus' : ''), role: 'button', tabindex: '0', 'aria-label': st.name + '：看這一站的看板',
+        onclick: function () { App.map.flyTo(st.lon, st.lat, 16); stationBoard({ id: 'bus:' + st.id, name: st.name, kind: 'bus', lat: st.lat, lon: st.lon }); } }, [
+        h('span', { class: 'eta ' + eta.cls }, eta.text),
+        h('span', { class: 'stop-dot', 'aria-hidden': 'true' }),
+        h('span', { class: 'stop-name' }, [h('span', null, st.name), buses.length ? h('span', { class: 'bus-tags' }, buses) : null])
+      ]));
+    });
+    var coach = d.operator && (d.city === 'InterCity' || /^\d{4}/.test(c.params.route || '')) ? App.tickets.coach(d.operator) : null;
+    // 這個方向行駛中的車（車牌），點了跳到那一站
+    var running = [];
+    dir.stops.forEach(function (st, i) { (st.buses || []).forEach(function (b) { running.push({ plate: b.plate, stop: st, i: i }); }); });
+    var fleet = running.length ? h('div', { class: 'bus-fleet' }, [h('span', { class: 'bus-fleet-label' }, '行駛中 ' + running.length + ' 輛')].concat(running.map(function (r) {
+      return h('button', { type: 'button', class: 'bus-tag is-btn', title: '在 ' + r.stop.name + ' 附近', onclick: function () {
+        var li = list.children[r.i];
+        if (li) $('#panel-body').scrollTop(li.offsetTop - 120);
+        App.map.flyTo(r.stop.lon, r.stop.lat, 16);
+      } }, [h('span', { class: 'bus-tag-ico', 'aria-hidden': 'true' }, App.vehicles.glyph('bus', '#FFF', color, 10)), r.plate]);
+    }))) : h('p', { class: 'bus-fleet is-empty' }, '這個方向現在沒有行駛中的車（或這條路線沒有即時位置）');
+    var table = busTimetable(d.timetable, dir.direction != null ? dir.direction : c.dir, c);
+    var rideBus = c.params.ride ? rideRange({ stations: dir.stops }, c.params.ride) : null;
+    var rideNoteBus = c.params.ride ? h('p', { class: 'ride-note' }, rideBus
+      ? [h('b', null, '這次搭乘'), '：' + c.params.ride.from + ' → ' + c.params.ride.to + '（' + (rideBus[1] - rideBus[0]) + ' 站），以底色標出']
+      : '這次搭乘：' + c.params.ride.from + ' → ' + c.params.ride.to) : null;
+    body.empty().append(head, coach, seg, fleet, rideNoteBus, table, list);
+    if (rideBus) {
+      $(list).children('li.stop').each(function (i) { if (i >= rideBus[0] && i <= rideBus[1]) this.classList.add('is-ride'); });
+      tagRide(list, 'li.stop', '.stop-name > span:first-child', rideBus);
+    }
+    if (first) {
+      var coords = dir.shape && dir.shape.length > 1 ? dir.shape : dir.stops.map(function (s) { return [s.lon, s.lat]; });
+      App.live.drawRoute(coords, dir.stops, color);
+      autoFit(function () { App.map.fitPoints(coords); });
+      var target = list.children[Math.max(0, (firstBus || 0) - 1)];
+      if (target && firstBus) $('#panel-body').scrollTop(target.offsetTop - 120);
+    }
+  }
+
+  /**
+   * 從行程點進來（路線動態、捷運路線圖、列車時刻表）：直接捲到上車站，不用從第一站往下找。
+   * 上車站放在上面那條（返回列）下面、前面多露一站當參考；整條線還是可以往上捲。
+   */
+  function scrollToRide() {
+    var box = document.getElementById('panel-body');
+    var el = document.querySelector('#sheet-body .is-ride');
+    if (!box || !el) return;
+    var prev = el.previousElementSibling;
+    var anchor = prev && /\b(stop|station)\b/.test(prev.className) ? prev : el;
+    var bar = document.querySelector('#view-sheet .sheet-top');
+    var top = anchor.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - (bar ? bar.offsetHeight : 0) - 8;
+    var smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // 等版面排好（手機面板展開的動畫）再捲
+    requestAnimationFrame(function () {
+      if (box.scrollTo) box.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+      else box.scrollTop = Math.max(0, top);
+    });
+  }
+
+  /** 從行程點進來的路線圖：標出這次搭乘的區間（整條線還是看得到） */
+  function rideRange(dir, ride) {
+    var norm = function (x) { return String(x || '').replace(/臺/g, '台').replace(/(車站|站)$/, ''); };
+    var names = dir.stations.map(function (s) { return norm(s.name); });
+    var a = names.indexOf(norm(ride.from)), b = names.indexOf(norm(ride.to));
+    return a >= 0 && b >= 0 && a < b ? [a, b] : null;
+  }
+  function rideNote(dir, ride) {
+    var r = rideRange(dir, ride);
+    if (!r) return h('p', { class: 'ride-note' }, '這次搭乘：' + ride.from + ' → ' + ride.to + '（另一個方向，可以切換上面的方向）');
+    return h('p', { class: 'ride-note' }, [h('b', null, '這次搭乘'), '：' + ride.from + ' → ' + ride.to + '（' + (r[1] - r[0]) + ' 站），下面以底色標出；整條線都可以捲動查看']);
+  }
+  function markRide(list, dir, ride) {
+    var r = rideRange(dir, ride);
+    if (!r) return;
+    $(list).children('li.station').each(function (i) { if (i >= r[0] && i <= r[1]) this.classList.add('is-ride'); });
+    tagRide(list, 'li.station', '.station-label', r);
+  }
+  /** 上車站、下車站的名字後面加小標籤 */
+  function tagRide(list, rowSel, nameSel, r) {
+    var rows = $(list).children(rowSel);
+    [[r[0], '上車'], [r[1], '下車']].forEach(function (x) {
+      var name = rows.eq(x[0]).find(nameSel)[0];
+      if (name) name.appendChild(h('span', { class: 'ride-tag' }, x[1]));
+    });
+  }
+
+  /** 起點站的發車時刻表：一班一班的時間，或「幾點到幾點、幾分一班」；先標出下一班 */
+  function busTimetable(tt, direction, c) {
+    var groups = tt && tt[direction];
+    if (!groups || !groups.length) return null;
+    var tp = App.rules.taipei(Date.now());  // 台灣時間（裝置設別的時區也一樣）
+    var nowHM = tp.hm;
+    var order = function (t) { var hh = +t.slice(0, 2); return (hh < 4 ? hh + 24 : hh) * 60 + (+t.slice(3, 5)); };
+    var weekend = tp.wd === 0 || tp.wd === 6;
+    var todayIdx = 0;
+    groups.forEach(function (g, i) { if (g.day === (weekend ? '假日' : '平日') || (g.day === '每日' && todayIdx === 0)) todayIdx = i; });
+    c.ttDay = c.ttDay == null || c.ttDay >= groups.length ? todayIdx : c.ttDay;
+    var g = groups[c.ttDay];
+    // 凌晨 0–4 點：只有深夜班算「已經開走」，白天的班次都還沒到（例如 01:09 時，06:00 是今天的首班車）
+    var small = tp.hh < 4;
+    var isPast = function (t) { return order(t) < order(nowHM) && (!small || order(t) >= 24 * 60); };
+    var next = null, first = false;
+    if (c.ttDay === todayIdx && g.times) {
+      next = g.times.filter(function (t) { return !isPast(t) && (!small || order(t) >= 24 * 60); })[0] || null;
+      if (!next && small) { next = g.times[0] || null; first = !!next; }
+      if (!next) next = null;
+    }
+    var summary = g.times ? (next ? (first ? '首班 ' + next + ' 從起點發車' : '下一班 ' + next + ' 從起點發車') : '今天的班次已經發完') : '依班距發車';
+    var days = groups.length > 1 ? h('div', { class: 'tt-days' }, groups.map(function (x, i) {
+      return h('button', { type: 'button', class: 'tt-day' + (i === c.ttDay ? ' is-on' : ''), onclick: function (e) { e.preventDefault(); c.ttDay = i; c.ttOpen = true; render(false); } }, x.day);
+    })) : null;
+    var content = [];
+    if (g.times) {
+      content.push(h('div', { class: 'tt-grid' }, g.times.map(function (t) {
+        var past = c.ttDay === todayIdx && isPast(t);
+        return h('span', { class: 'tt-time' + (past ? ' is-past' : '') + (t === next ? ' is-next' : '') }, t);
+      })));
+    }
+    if (g.bands) {
+      content.push(h('ul', { class: 'tt-bands' }, g.bands.map(function (b) {
+        return h('li', null, [h('span', null, b[0] + '–' + b[1]), h('b', null, b[2] === b[3] ? '每 ' + b[2] + ' 分一班' : '每 ' + b[2] + '–' + b[3] + ' 分一班')]);
+      })));
+    }
+    var box = h('details', { class: 'tt card', open: !!c.ttOpen }, [
+      h('summary', null, [h('b', null, '發車時刻表'), h('span', { class: 'muted' }, g.day + '・' + summary)]),
+      days, h('p', { class: 'fineprint' }, '起點站的發車時間；中途站要再加上行車時間')].concat(content));
+    box.addEventListener('toggle', function () { c.ttOpen = box.open; });
+    return box;
+  }
+
+  // ---------- 捷運整條線 ----------
+  function renderMetro(body, c, first) {
+    var d = c.data;
+    if (first && c.params.headsign && c.dir === 0) {  // 從列車點進來：先顯示那班車的方向
+      d.directions.forEach(function (x, i) { if (x.headsign === c.params.headsign) c.dir = i; });
+    }
+    var dir = d.directions[c.dir] || d.directions[0];
+    var color = d.color;
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      h('span', { class: 'line-badge', style: { '--c': color } }, d.line),
+      h('div', { class: 'sheet-title' }, [h('h2', null, d.name), h('p', { class: 'muted' }, d.operator_name)])
+    ]);
+    var seg = segmented(d.directions.map(function (x) { return '往 ' + x.headsign; }), c.dir, function (i) { c.dir = i; render(true); });
+    var list = h('ol', { class: 'stations', style: { '--c': color, '--row': ROW_H + 'px' } });
+    // 列車的擁擠度寫在它「下一站」那一行的站名後面，不疊在字上
+    var crowdAt = {};
+    dir.trains.forEach(function (t) {
+      if (!t.crowd || !t.crowd.length) return;
+      var next = Math.max(0, Math.min(dir.stations.length - 1, Math.ceil(t.pos - 0.001)));
+      if (!crowdAt[next]) crowdAt[next] = t.crowd;
+    });
+    var lightRail = App.vehicles.kind('metro', { operator: d.operator, operator_name: d.operator_name }) === 'lightrail';
+    dir.stations.forEach(function (st, i) {
+      var count = countEl(st.eta, st.eta_live, null, st.eta_src);
+      var lv = st.typical ? Math.min(4, Math.max(1, Math.round(st.typical))) : null;
+      var tag = crowdAt[i] ? crowdBars(crowdAt[i], '下一班')
+        : lv ? h('span', { class: 'typical lv' + lv, title: '平常這個時候的車廂擁擠度' }, '通常' + CROWD[lv]) : null;
+      list.appendChild(h('li', { class: 'station', role: 'button', tabindex: '0', 'aria-label': st.name + '：看這一站的看板',
+        onclick: function () { App.map.flyTo(st.lon, st.lat, 15); stationBoard({ id: 'metro:' + d.operator + ':' + st.id, name: st.name, kind: lightRail ? 'lightrail' : 'metro', lat: st.lat, lon: st.lon }); } }, [
+        h('span', { class: 'station-dot', 'aria-hidden': 'true' }),
+        h('span', { class: 'station-name' }, [h('span', { class: 'station-label' }, st.name), tag]),
+        count
+      ]));
+    });
+    // 列車：只在路線上畫一個圓形車頭，位置用「第幾站之間」換算成高度
+    dir.trains.forEach(function (t) {
+      var top = t.pos * ROW_H + ROW_H / 2;
+      list.appendChild(h('span', { class: 'train-mark' + (t.source === 'live' ? '' : ' is-est'), style: { top: top + 'px' },
+        title: '往 ' + t.headsign }, h('span', { class: 'train-ico', 'aria-hidden': 'true' }, App.vehicles.glyph(lightRail ? 'lightrail' : 'metro', color, '#FFF', 15, true))));
+    });
+    var service = (dir.first_train || dir.headway_min) ? h('p', { class: 'metro-service' }, [
+      dir.first_train ? h('span', null, ['首班 ', h('b', null, dir.first_train)]) : null,
+      dir.last_train ? h('span', null, ['末班 ', h('b', null, dir.last_train)]) : null,
+      dir.first_train && dir.origin ? h('span', { class: 'metro-service-note' }, '（' + dir.origin + '站發車時間）') : null,
+      dir.headway_min && dir.service !== 'closed' ? h('span', null, ['現在約 ', h('b', null, dir.headway_min + ' 分'), ' 一班' + (dir.headway_assumed ? '（估計）' : '')]) : null
+    ]) : null;
+    // 頁首直接說現在的狀態：非營運時段、暫無到站資訊（判斷不了不說停駛）
+    var state = dir.service === 'closed'
+      ? h('p', { class: 'sheet-state is-closed', role: 'status' }, '目前非營運時段' + (dir.first_train ? '，下一班首班 ' + dir.first_train + '（' + (dir.origin || '起站') + '發車）' : '')
+        + (dir.service_basis === 'assumed' ? '。依一般營運時間推估' : ''))
+      : !dir.has_eta ? h('p', { class: 'sheet-state', role: 'status' }, '暫無到站資訊' + (d.live ? '' : '（這條線沒有即時看板，時刻表也推不出下一班）')) : null;
+    var ride = c.params.ride ? rideNote(dir, c.params.ride) : null;
+    var note = d.live ? null : h('p', { class: 'fineprint' }, dir.service === 'closed' ? '' : '到站時間依時刻表或班距推估，寫「約」');
+    body.empty().append(head, seg, state, service, ride, list, note);
+    if (ride) markRide(list, dir, c.params.ride);
+    if (first) {
+      var coords = dir.shape && dir.shape.length > 1 ? dir.shape : dir.stations.map(function (s) { return [s.lon, s.lat]; });
+      App.live.drawRoute(coords, dir.stations, color);
+      autoFit(function () { App.map.fitPoints(coords); });
+    }
+  }
+
+  // ---------- 臺鐵、高鐵時刻表 ----------
+  function renderTrain(body, c, first) {
+    var r = c.data;
+    var color = App.modes.info(c.params.system).color;
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      h('span', { class: 'route-badge', style: { '--c': color } }, r.no),
+      h('div', { class: 'sheet-title' }, [h('h2', null, r.type + '　往 ' + r.to),
+        h('p', { class: 'muted' }, r.phase === 'before' ? '還沒發車：' + (r.stops[0] ? r.stops[0].dep + ' 從' + r.stops[0].name + '出發' : '')
+          : r.phase === 'after' ? '今天這班已經到終點' : r.delay == null ? '依時刻表' : Number(r.delay) > 0 ? '晚 ' + r.delay + ' 分' : '準點')])
+    ]);
+    var tickets = App.tickets.rail(c.params.system);
+    var list = h('ol', { class: 'stops is-train', style: { '--c': color } });
+    r.stops.forEach(function (st) {
+      var planned = st.dep && st.arr && st.dep !== st.arr ? st.arr + '–' + st.dep : (st.dep || st.arr || '');
+      list.appendChild(h('li', { class: 'stop' + (st.passed ? ' is-passed' : '') + (st.here ? ' is-here' : ''), onclick: function () { App.map.flyTo(st.lon, st.lat, 14); } }, [
+        h('span', { class: 'eta' }, [h('time', null, planned), st.est && st.est !== st.arr ? h('time', { class: 'late' }, st.est) : null]),
+        h('span', { class: 'stop-dot', 'aria-hidden': 'true' }),
+        h('span', { class: 'stop-name' }, st.name)
+      ]));
+    });
+    var rideTrain = c.params.ride ? rideRange({ stations: r.stops }, c.params.ride) : null;
+    var rideNoteTrain = rideTrain ? h('p', { class: 'ride-note' }, [h('b', null, '這次搭乘'), '：' + c.params.ride.from + ' → ' + c.params.ride.to
+      + '（' + (rideTrain[1] - rideTrain[0]) + ' 站），下面以底色標出']) : null;
+    body.empty().append(head, tickets, rideNoteTrain, list);
+    if (rideTrain) {
+      $(list).children('li.stop').each(function (i) { if (i >= rideTrain[0] && i <= rideTrain[1]) this.classList.add('is-ride'); });
+      tagRide(list, 'li.stop', '.stop-name', rideTrain);
+    }
+    if (r.pos != null) {  // 列車在哪兩站之間：畫一台車＋時速
+      var rows = list.querySelectorAll('.stop');
+      var i = Math.min(Math.floor(r.pos), rows.length - 1), f = r.pos - i;
+      var ya = rows[i].offsetTop + rows[i].offsetHeight / 2;
+      var yb = rows[Math.min(i + 1, rows.length - 1)].offsetTop + rows[Math.min(i + 1, rows.length - 1)].offsetHeight / 2;
+      var y = (ya + f * (yb - ya)) + 'px';
+      // 車頭畫在路線上，時速放在右邊空白處，不蓋到站名
+      list.appendChild(h('span', { class: 'train-now', style: { top: y } },
+        h('span', { class: 'train-ico' }, App.vehicles.glyph(c.params.system, color, '#FFF', 15, true))));
+      list.appendChild(h('span', { class: 'train-speed', style: { top: y } }, r.speed ? r.speed + ' km/h' : '停車中'));
+    }
+    if (first) {
+      var coords = (r.passed || []).concat((r.ahead || []).slice(1));
+      if (coords.length < 2) coords = r.stops.map(function (s) { return [s.lon, s.lat]; });
+      App.live.drawRoute(coords, r.stops, color, r.stops.filter(function (s) { return s.passed; }).length);
+      autoFit(function () { App.map.fitPoints(coords); });
+    }
+  }
+
+  // ---------- 車站看板 ----------
+  function renderBoard(body, c, first) {
+    var d = c.data;
+    var place = d.place;
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      (function () {
+        var g = App.modes.placeGlyph(place.kind);
+        return h('span', { class: 'place-glyph', style: { '--c': g.color, color: g.ink } }, App.placeIcon(place.kind, g, 26) || g.glyph);
+      })(),
+      h('div', { class: 'sheet-title' }, [h('h2', null, place.name), h('p', { class: 'muted' }, App.modes.placeDetail(place))])
+    ]);
+    var actions = h('div', { class: 'board-actions' }, [
+      h('button', { type: 'button', class: 'pop-btn is-primary', onclick: function () { App.emit('pick', 'from', place); close(); App.setTab('search'); } }, '從這裡出發'),
+      h('button', { type: 'button', class: 'pop-btn', onclick: function () { App.emit('pick', 'to', place); close(); App.setTab('search'); } }, '到這裡')
+    ]);
+    var content;
+    if (d.rail) content = railRows(d.rail, place.kind);
+    else if (d.metro) content = metroRows(d.metro);
+    else if (d.bus) content = busRows(d.bus);
+    else if (d.bike) content = bikeBox(d.bike);
+    else if (d.air) content = airRows(d.air, c);
+    else if (d.port) content = portRows(d.port);
+    else content = h('p', { class: 'muted' }, '這個站點沒有即時資料');
+    body.empty().append(head, actions, content);
+    if (first && place.lat != null) autoFit(function () { App.map.flyTo(place.lon, place.lat, 16); });
+  }
+
+  function empty(text) { return h('p', { class: 'board-empty' }, text); }
+
+  function railRows(rows, kind) {
+    if (!rows.length) return empty('接下來四小時沒有班次');
+    return h('ul', { class: 'board-list' }, rows.map(function (r) {
+      var late = r.delay > 0;
+      return h('li', { class: 'board-row', onclick: function () { open('train', { system: kind, no: r.no }); } }, [
+        h('span', { class: 'board-time' }, [h('time', null, r.time), late ? h('time', { class: 'late' }, r.est) : null]),
+        h('span', { class: 'board-main' }, [h('b', null, '往 ' + r.to), h('span', { class: 'muted' }, r.type + ' ' + r.no + ' 次')]),
+        h('span', { class: 'count ' + (r.minutes <= 3 ? 'is-soon' : '') }, r.minutes <= 0 ? '即將' : r.minutes + ' 分')
+      ]);
+    }));
+  }
+
+  function metroRows(m) {
+    if (!m.directions.length) return empty('目前沒有列車資料');
+    return h('ul', { class: 'board-list' }, m.directions.map(function (g) {
+      var waits = g.waits;
+      return h('li', { class: 'board-row', onclick: function () { open('metro', { operator: m.operator, line: g.line, headsign: g.headsign }); } }, [
+        h('span', { class: 'line-badge is-small', style: { '--c': g.color } }, g.line),
+        h('span', { class: 'board-main' }, [h('b', null, '往 ' + g.headsign), h('span', { class: 'muted' }, g.line_name)]),
+        h('span', { class: 'board-waits' }, [
+          waits[0] ? countEl(waits[0].seconds, !!waits[0].board, null, waits[0].src) : null,
+          waits[1] ? countEl(waits[1].seconds, !!waits[1].board, 'is-next', waits[1].src) : null
+        ])
+      ]);
+    }));
+  }
+
+  function busRows(rows) {
+    if (!rows.length) return empty('目前沒有公車到站資料');
+    var color = App.modes.info('bus').color;
+    return h('ul', { class: 'board-list' }, rows.map(function (r) {
+      var eta = busEta(r);
+      return h('li', { class: 'board-row', onclick: function () { open('bus', { city: r.city, route: r.route, routeId: r.route_id, direction: r.direction }); } }, [
+        h('span', { class: 'route-badge is-small', style: { '--c': color } }, r.route),
+        h('span', { class: 'board-main' }, [h('b', null, r.headsign ? '往 ' + r.headsign : r.route)]),
+        h('span', { class: 'eta ' + eta.cls }, eta.text)
+      ]);
+    }));
+  }
+
+  /** 機場：起飛、抵達兩個分頁 */
+  function airRows(a, c) {
+    c.airTab = c.airTab || 0;
+    var list = c.airTab === 0 ? a.departures : a.arrivals;
+    var names = [].concat(Array.isArray(a.departures) ? a.departures : [], Array.isArray(a.arrivals) ? a.arrivals : []).map(function (r) { return r.airline; });
+    var wrap = h('div', null, [App.tickets.airlines(names)].concat(segmented(['起飛', '抵達'], c.airTab, function (i) { c.airTab = i; render(false); })));
+    if (!Array.isArray(list)) { wrap.appendChild(empty(list && list.error ? list.error : '沒有航班資料')); return wrap; }
+    if (!list.length) { wrap.appendChild(empty('今天沒有航班資料')); return wrap; }
+    wrap.appendChild(h('ul', { class: 'board-list' }, list.map(function (r) {
+      var changed = r.est && r.est !== r.time;
+      return h('li', { class: 'board-row' + (r.done ? ' is-done' : '') }, [
+        h('span', { class: 'board-time' }, [h('time', null, r.time), changed ? h('time', { class: 'late' }, r.est) : null]),
+        h('span', { class: 'board-main' }, [h('b', null, (c.airTab === 0 ? '往 ' : '從 ') + r.other), h('span', { class: 'muted' }, [r.flight, r.airline].filter(Boolean).join('・'))]),
+        h('span', { class: 'flight-remark' + (/延|取消|CANCEL|DELAY/i.test(r.remark) ? ' is-bad' : '') }, r.remark || (r.gate ? '登機門 ' + r.gate : ''))
+      ]);
+    })));
+    return wrap;
+  }
+
+  function portRows(p) {
+    if (p.error) return h('div', null, [App.tickets.ferry(current && current.data ? current.data.place.name : ''), empty('船班資料暫時取不到：' + p.error)]);
+    if (!p.rows.length) return h('div', null, [App.tickets.ferry(current && current.data ? current.data.place.name : ''), empty('今天沒有船班資料')]);
+    return h('ul', { class: 'board-list' }, p.rows.map(function (r) {
+      return h('li', { class: 'board-row' }, [
+        h('span', { class: 'board-time' }, h('time', null, r.time)),
+        h('span', { class: 'board-main' }, [h('b', null, '往 ' + r.to), h('span', { class: 'muted' }, [r.route, r.operator].filter(Boolean).join('・'))]),
+        r.arrive ? h('span', { class: 'muted' }, r.arrive + ' 到') : null
+      ]);
+    }));
+  }
+
+  /** 平常的一天：每半小時的平均車數（長條），紅色是常常沒車的時段 */
+  function bikeHistory(id) {
+    var box = h('section', { class: 'bike-history card' }, h('p', { class: 'muted' }, '讀取歷史紀錄…'));
+    App.api('bike_history.php', { id: id }).then(function (p) {
+      $(box).empty();
+      if (!p.samples) {
+        box.appendChild(h('p', { class: 'muted' }, '還沒有歷史紀錄：背景記錄開著越久，這裡會顯示平常幾點容易沒車。'));
+        return;
+      }
+      var max = Math.max.apply(null, p.slots.map(function (x) { return x ? x.avg : 0; }).concat([1]));
+      var now = p.now;
+      box.appendChild(h('h3', null, p.day_type + '的這個時候'));
+      box.appendChild(h('p', { class: 'bike-forecast' }, now ? [h('b', null, '通常 ' + Math.round(now.avg) + ' 台'),
+        h('span', { class: now.empty >= 0.3 ? 'is-bad' : 'muted' }, '，' + Math.round(now.empty * 100) + '% 的時候沒車'),
+        p.next ? h('span', { class: 'muted' }, '；半小時後約 ' + Math.round(p.next.avg) + ' 台') : null] : '這個時段還沒有紀錄'));
+      var bars = h('div', { class: 'bike-bars', role: 'img', 'aria-label': p.day_type + '每半小時平均車數' });
+      p.slots.forEach(function (x, i) {
+        bars.appendChild(h('span', { class: 'bar' + (i === p.now_slot ? ' is-now' : '') + (x && x.empty >= 0.3 ? ' is-empty' : ''),
+          style: { height: (x ? Math.max(4, x.avg / max * 100) : 2) + '%' }, title: Math.floor(i / 2) + ':' + (i % 2 ? '30' : '00') + (x ? ' 平均 ' + x.avg + ' 台' : '') }));
+      });
+      box.appendChild(bars);
+      box.appendChild(h('div', { class: 'bike-axis', 'aria-hidden': 'true' }, ['0', '6', '12', '18', '24'].map(function (t) { return h('span', null, t); })));
+    }, function () { $(box).empty().append(h('p', { class: 'muted' }, '歷史紀錄暫時取不到')); });
+    return box;
+  }
+
+  function bikeBox(b) {
+    return h('div', null, [bikeNumbers(b), bikeHistory(b.id)]);
+  }
+
+  function bikeNumbers(b) {
+    return h('div', { class: 'bike-box' }, [
+      h('div', { class: 'bike-num' + (Number(b.rent) === 0 ? ' is-zero' : '') }, [h('b', null, String(b.rent)), h('span', null, '可借')]),
+      h('div', { class: 'bike-num' }, [h('b', null, String(b['return'])), h('span', null, '可還')]),
+      b.ebikes != null ? h('div', { class: 'bike-num' }, [h('b', null, String(b.ebikes)), h('span', null, '電輔車')]) : null
+    ]);
+  }
+
+  // ---------- 飛機：航班資料（模仿作業 3 的空域儀表板） ----------
+  var flightLayer = null;
+  var BAND_NAME = { ground: '地面', low: '低空', mid: '中空', high: '高空', unknown: '高度不明' };
+  var PHASE_CLASS = { '爬升': 'is-climb', '平飛': 'is-level', '下降': 'is-descent', '地面': 'is-ground' };
+  function num(n) { return n == null ? '—' : Number(n).toLocaleString('zh-TW'); }
+  function clearFlightLayer() { if (flightLayer) flightLayer.getSource().clear(); }
+
+  function flightLayerOn() {
+    if (!flightLayer) {
+      flightLayer = App.map.addLayer(new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: 41, style: function (f) {
+        if (f.get('dash')) return new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#B0236F', width: 2.5, lineDash: [8, 8] }) });
+        return [new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#FFFFFF', width: 6, lineCap: 'round' }) }),
+          new ol.style.Style({ stroke: new ol.style.Stroke({ color: App.live.BAND_COLORS[f.get('band')] || '#7A8B93', width: 3.5, lineCap: 'round' }) })];
+      } }));
+    }
+    return flightLayer.getSource();
+  }
+
+  function band(alt, ground) { return ground ? 'ground' : alt == null ? 'unknown' : alt < 10000 ? 'low' : alt < 25000 ? 'mid' : 'high'; }
+
+  /** 地圖：依高度上色的實線軌跡、洋紅色虛線到目的地（沒有軌跡就畫出發地 → 飛機 → 目的地） */
+  function drawFlightLines(c, plane) {
+    var src = flightLayerOn();
+    src.clear();
+    var P = function (lon, lat) { return App.map.proj(lon, lat); };
+    var pts = (c.track && c.track.points) || [];
+    if (plane) pts = pts.concat([{ lon: plane[0], lat: plane[1], alt_ft: c.plane.alt_ft, ground: c.plane.on_ground }]);
+    for (var i = 1; i < pts.length; i++) {
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([P(pts[i - 1].lon, pts[i - 1].lat), P(pts[i].lon, pts[i].lat)]),
+        band: band(pts[i - 1].alt_ft, pts[i - 1].ground) }));
+    }
+    var route = c.info && c.info.route;
+    if (route && plane) {
+      var dash = [];
+      if (pts.length < 2 && route.origin && route.origin.lat != null) dash.push(P(route.origin.lon, route.origin.lat));
+      dash.push(P(plane[0], plane[1]));
+      if (route.destination && route.destination.lat != null) dash.push(P(route.destination.lon, route.destination.lat));
+      if (dash.length >= 2) src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString(dash), dash: true }));
+    }
+  }
+
+  function renderFlight(body, c, first) {
+    var f = (c.data.features || []).filter(function (x) { return x.properties.icao24 === c.params.icao24; })[0];
+    if (first) {
+      App.live.selectFlight(c.params.icao24);
+      App.api('flight_info.php', { icao24: c.params.icao24, callsign: c.params.callsign || '' }).then(function (info) {
+        if (current === c) { c.info = info; render(false); }
+      }, function (err) { if (current === c) { c.info = { errors: [err.message] }; render(false); } });
+      App.api('flight_track.php', { icao24: c.params.icao24 }).then(function (t) {
+        if (current === c) { c.track = t; render(false); }
+      }, function (err) { if (current === c) { c.track = { points: [], error: err.message }; render(false); } });
+    }
+    if (!f) {
+      body.empty().append(h('div', { class: 'sheet-head' }, [h('div', { class: 'sheet-title' }, [h('h2', null, c.params.callsign || c.params.icao24),
+        h('p', { class: 'muted' }, '已離開資料範圍')])]));
+      return;
+    }
+    var p = f.properties;
+    c.plane = p;
+    var color = App.live.BAND_COLORS[p.band] || '#7A8B93';
+    var info = c.info || {};
+    var ac = info.aircraft;
+    var route = info.route;
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      h('span', { class: 'route-badge', style: { '--c': color } }, App.vehicles.glyph('plane', '#FFF', color, 22)),
+      h('div', { class: 'sheet-title' }, [h('h2', { class: 'callsign' }, p.callsign || p.icao24),
+        h('p', null, [h('span', { class: 'muted' }, (route && route.airline && /^其他|私人/.test(p.airline) ? route.airline : p.airline) + '　'),
+          h('span', { class: 'phase ' + (PHASE_CLASS[p.phase] || '') }, p.phase)])])
+    ]);
+    var routeBox = route && route.origin && route.origin.iata ? h('div', { class: 'flight-route' }, [
+      h('div', null, [h('b', null, route.origin.iata), h('span', null, route.origin.name)]),
+      h('span', { class: 'flight-arrow', 'aria-hidden': 'true' }, App.vehicles.glyph('plane', '#B0236F', 'transparent', 14)),
+      h('div', null, [h('b', null, route.destination.iata), h('span', null, route.destination.name)])
+    ]) : null;
+    var acBox = ac ? h('p', { class: 'flight-ac' }, [h('b', null, ac.name || ac.type || ''), ac.icao_type ? '（' + ac.icao_type + '）' : '',
+      ac.registration ? '・' + ac.registration : '', ac.owner ? h('span', { class: 'muted' }, '　' + ac.owner) : null]) : null;
+    var grid = h('dl', { class: 'flight-grid' }, [
+      ['高度', p.on_ground ? '地面' : num(p.alt_ft) + ' ft'], ['對地速度', num(p.speed_kt) + ' kt'], ['航向', p.track == null ? '—' : p.track + '°'],
+      ['垂直速度', p.vrate_fpm == null ? '—' : (p.vrate_fpm > 0 ? '+' : '') + num(p.vrate_fpm) + ' ft/min'], ['高度分級', BAND_NAME[p.band]],
+      ['註冊國家', p.country || '—'], ['ICAO24', p.icao24], ['尾流等級', ac && ac.wake ? ac.wake : ({ light: '輕型（L）', medium: '中型（M）', heavy: '重型（H）', rotor: '直升機' })[p.size] || '—']
+    ].map(function (r) { return h('div', null, [h('dt', null, r[0]), h('dd', null, r[1])]); }));
+    var trackNote = c.track ? (c.track.error ? '軌跡：' + c.track.error
+      : c.track.points.length ? flownText(c.track) : '查不到這趟的軌跡') : '正在查詢軌跡…';
+    var notes = [trackNote].concat(info.errors || []);
+    if (route) notes.push('起降地依航班號推算，可能與實際航班不同');
+    body.empty().append(head, routeBox, acBox, App.tickets.airline(p.airline_code, route && route.airline ? route.airline : p.airline), grid, h('p', { class: 'fineprint' }, notes.join('；')),
+      h('button', { type: 'button', class: 'pop-btn flight-all', onclick: function () { open('airspace', {}); } }, '空域儀表板'));
+    var coord = f.geometry.coordinates;
+    drawFlightLines(c, coord);
+    if (first) autoFit(function () { App.map.flyTo(coord[0], coord[1], Math.max(App.map.zoom(), 9)); });
+  }
+
+  // ---------- 船舶（AIS） ----------
+  var SHIP_KIND = { passenger: ['客船', '#1F7AB8'], cargo: ['貨輪', '#6B7B83'], tanker: ['油輪', '#8A5A2B'], fishing: ['漁船', '#3E8E5E'],
+    service: ['工作船', '#B07A12'], other: ['船舶', '#455A64'] };
+  var SHIP_EXTRA_NAMES = { VesselClass: '船舶等級', Tonnage: '噸位', GrossTonnage: '總噸位', Nationality: '船籍', PortOfRegistry: '船籍港',
+    Owner: '船東', OperatorID: '業者代碼', CompanyName: '公司', BuiltYear: '建造年份', Capacity: '載客數' };
+  function renderShip(body, c, first) {
+    var f = (c.data.features || []).filter(function (x) { return x.properties.mmsi === c.params.mmsi; })[0];
+    if (!f) {
+      body.empty().append(h('div', { class: 'sheet-head' }, [h('div', { class: 'sheet-title' }, [h('h2', null, 'MMSI ' + c.params.mmsi),
+        h('p', { class: 'muted' }, '已離開資料範圍')])]));
+      return;
+    }
+    var p = f.properties;
+    var k = SHIP_KIND[p.kind] || SHIP_KIND.other;
+    var title = p.name || p.name_en || '船名未提供';
+    var head = h('div', { class: 'sheet-head', 'data-drag': '' }, [
+      h('span', { class: 'route-badge', style: { '--c': k[1] } }, App.vehicles.glyph('ship', '#FFF', k[1], 18)),
+      h('div', { class: 'sheet-title' }, [h('h2', null, title), h('p', null, [
+        h('span', { class: 'muted' }, [p.type || k[0], p.flag ? '・' + p.flag + '籍' : ''].join('') + '　'),
+        h('span', { class: 'phase' + (p.moving ? ' is-climb' : '') }, p.status || (p.speed_kn == null ? '狀態不明' : p.moving ? '航行中' : '停泊'))])])
+    ]);
+    var speed = p.speed_kn == null ? '—' : p.speed_kn + ' 節（' + p.speed + ' km/h）';
+    var rows = [['航速', speed], ['航向', p.course == null ? '—' : p.course + '°'], ['目的地', p.destination || '—'], ['預計抵達', p.eta || '—'],
+      ['MMSI', p.mmsi || '—'], ['呼號', p.callsign || '—'], ['IMO', p.imo || '—'],
+      ['船長 × 寬', p.length ? p.length + (p.width ? ' × ' + p.width : '') + ' 公尺' : '—']];
+    if (p.route) rows.unshift(['航線', p.route]);
+    if (p.operator) rows.unshift(['業者', p.operator]);
+    rows = rows.filter(function (r) { return r[1] !== '—' || r[0] === '航速' || r[0] === 'MMSI'; });  // 沒資料的欄位不列
+    var grid = h('dl', { class: 'flight-grid' }, rows.map(function (r) { return h('div', null, [h('dt', null, r[0]), h('dd', null, String(r[1]))]); }));
+    var extraKeys = Object.keys(p.extra || {});
+    var extra = extraKeys.length ? h('details', { class: 'ship-extra' }, [h('summary', null, '其他資料（' + extraKeys.length + '）'),
+      h('dl', { class: 'admin-kv' }, extraKeys.reduce(function (a, key) { a.push(h('dt', null, SHIP_EXTRA_NAMES[key] || key), h('dd', null, p.extra[key])); return a; }, []))]) : null;
+    var links = p.mmsi ? h('div', { class: 'ticket-row' }, [
+      h('a', { class: 'ticket-btn', href: 'https://www.marinetraffic.com/en/ais/details/ships/mmsi:' + encodeURIComponent(p.mmsi), target: '_blank', rel: 'noopener noreferrer' }, '在 MarineTraffic 查這艘船'),
+      p.kind === 'passenger' ? App.tickets.ferry.link(p.route || p.name) : null]) : null;
+    body.empty().append(head, grid, links, extra,
+      h('p', { class: 'fineprint' }, ['位置來自船上的 AIS（船舶自動識別系統）', p.time ? '，' + String(p.time).replace('T', ' ').slice(0, 16) + ' 回報' : '',
+        p.name ? '' : '；這艘船沒有回報船名，可以用 MMSI 到 MarineTraffic 查'].join('')));
+    var coord = f.geometry.coordinates;
+    if (first) autoFit(function () { App.map.flyTo(coord[0], coord[1], Math.max(App.map.zoom(), 12)); });
+  }
+
+  /** 空域儀表板：關鍵數字、航空公司前 10 名、高度分布、航班列表（點了看航班資料） */
+  function renderAirspace(body, c, first) {
+    var all = (c.data.features || []).map(function (f) { return f.properties; });
+    c.filter = c.filter || { type: 'all', phase: 'all', q: '' };
+    var F2 = c.filter;
+    var list = all.filter(function (p) {
+      return (F2.type === 'all' || p.airline_type === F2.type) && (F2.phase === 'all' || p.phase === F2.phase) && (!F2.q || (p.callsign || '').indexOf(F2.q.toUpperCase()) >= 0);
+    });
+    var air = list.filter(function (p) { return !p.on_ground; });
+    var avg = air.length ? Math.round(air.reduce(function (a, p) { return a + (p.alt_ft || 0); }, 0) / air.length) : null;
+    var fast = list.slice().sort(function (a, b) { return (b.speed_kt || 0) - (a.speed_kt || 0); })[0];
+    var sel = function (key, opts) {
+      var el = h('select', { class: 'air-filter', onchange: function () { F2[key] = el.value; render(false); } },
+        opts.map(function (o) { return h('option', { value: o[0], selected: F2[key] === o[0] }, o[1]); }));
+      return el;
+    };
+    var search = h('input', { type: 'search', class: 'air-filter', placeholder: '搜尋呼號', value: F2.q });
+    search.addEventListener('input', function () { F2.q = search.value.trim(); clearTimeout(c.qt); c.qt = setTimeout(function () { render(false); }, 250); });
+    var counts = {};
+    list.forEach(function (p) { counts[p.airline] = (counts[p.airline] || 0) + 1; });
+    var top = Object.keys(counts).map(function (k) { return [k, counts[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+    var maxTop = top.length ? top[0][1] : 1;
+    var bins = [];
+    for (var b = 0; b < 45000; b += 5000) bins.push([b, air.filter(function (p) { return p.alt_ft != null && p.alt_ft >= b && p.alt_ft < b + 5000; }).length]);
+    var maxBin = Math.max.apply(null, bins.map(function (x) { return x[1]; }).concat([1]));
+    var rows = list.slice().sort(function (a, b) { return (b.alt_ft == null ? -1 : b.alt_ft) - (a.alt_ft == null ? -1 : a.alt_ft); }).slice(0, 100);
+    body.empty().append(
+      h('div', { class: 'sheet-head', 'data-drag': '' }, [h('span', { class: 'route-badge', style: { '--c': '#2B6CD6' } }, App.vehicles.glyph('plane', '#FFF', '#2B6CD6', 22)),
+        h('div', { class: 'sheet-title' }, [h('h2', null, '空域儀表板'), h('p', { class: 'muted' }, '臺灣周邊即時航班')])]),
+      h('div', { class: 'air-filters' }, [sel('type', [['all', '全部類型'], ['台灣', '台灣'], ['外國', '外國'], ['貨運', '貨運'], ['私人或其他', '私人或其他']]),
+        sel('phase', [['all', '全部階段'], ['地面', '地面'], ['爬升', '爬升'], ['平飛', '平飛'], ['下降', '下降']]), search]),
+      h('div', { class: 'air-kpis' }, [kpi(list.length, '架次'), kpi(air.length, '空中'), kpi(avg == null ? '—' : num(avg), '平均高度 ft'),
+        kpi(fast ? num(fast.speed_kt) : '—', '最快 kt' + (fast && fast.callsign ? '・' + fast.callsign : ''))]),
+      h('section', { class: 'card air-chart' }, [h('h3', null, '航空公司前 10 名'), h('ul', { class: 'hbars' }, top.map(function (t) {
+        return h('li', null, [h('span', { class: 'hbar-label' }, t[0]), h('span', { class: 'hbar' }, h('i', { style: { width: (t[1] / maxTop * 100) + '%' } })), h('b', null, t[1])]);
+      }))]),
+      h('section', { class: 'card air-chart' }, [h('h3', null, '高度分布（ft）'), h('div', { class: 'vbars' }, bins.map(function (x) {
+        var bb = x[0] < 10000 ? 'low' : x[0] < 25000 ? 'mid' : 'high';
+        return h('span', { class: 'vbar', title: x[0] + '–' + (x[0] + 5000) + ' ft：' + x[1] + ' 架' }, [h('i', { style: { height: (x[1] / maxBin * 100) + '%', background: App.live.BAND_COLORS[bb] } }),
+          h('small', null, x[0] / 1000 + 'k')]);
+      }))]),
+      h('ul', { class: 'board-list air-list' }, rows.map(function (p) {
+        return h('li', { class: 'board-row', onclick: function () { open('flight', { icao24: p.icao24, callsign: p.callsign }); } }, [
+          h('span', { class: 'air-dot', style: { background: App.live.BAND_COLORS[p.band] } }),
+          h('span', { class: 'board-main' }, [h('b', { class: 'callsign' }, p.callsign || p.icao24), h('span', { class: 'muted' }, p.airline)]),
+          h('span', { class: 'board-waits' }, [h('span', { class: 'count' }, p.on_ground ? '地面' : num(p.alt_ft) + ' ft'), h('span', { class: 'phase ' + (PHASE_CLASS[p.phase] || '') }, p.phase)])
+        ]);
+      }))
+    );
+  }
+  function flownText(t) {
+    var min = t.start ? Math.round((Date.now() / 1000 - t.start) / 60) : null;
+    var dur = min != null && min > 0 && min < 1440 ? '已飛行 ' + (min >= 60 ? Math.floor(min / 60) + ' 小時 ' + (min % 60) + ' 分' : min + ' 分') + '，' : '';
+    return dur + t.points.length + ' 個航點';
+  }
+  function kpi(value, label) { return h('div', { class: 'air-kpi' }, [h('b', null, String(value)), h('span', null, label)]); }
+
+  App.board = {
+    open: function (place, nested) { if (place && place.id) open('board', { id: place.id }, nested); },
+    sheet: function (opts) { open(opts.kind, opts); },
+    close: close,
+    isOpen: function () { return !!current; }
+  };
+  App.on('board', function (place) { App.board.open(place); });
+  App.on('sheet', function (opts) { App.board.sheet(opts); });
+  // 回到前景：路線頁馬上重抓，不等下一輪（在背景時本來就停了）
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && current) { clearTimeout(current.timer); load(); } });
+  App.on('tab', function () { stack = []; if (current) { stop(); current = null; clearFlightLayer(); if (App.live) { App.live.clearRoute(); App.live.selectFlight(null); } } });
+})(window.App);
