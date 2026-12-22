@@ -1,9 +1,0 @@
-.env
-__pycache__/
-*.pyc
-.venv/
-.DS_Store
-records/
-tdx-cache/
-frontend/node_modules/
-frontend/dist/
