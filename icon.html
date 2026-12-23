@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>Icon</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 40px;
+      background: #e2e8f0;
+      font-family: sans-serif;
+    }
+    .preview-box {
+      display: flex;
+      gap: 24px;
+      align-items: flex-end;
+    }
+    svg {
+      filter: drop-shadow(0 6px 16px rgba(15, 23, 42, 0.08));
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #1C2A32;
+      color: #ffffff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2c3e49;
+    }
+  </style>
+</head>
+<body>
+
+  <svg id="transit-icon" xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+    <defs>
+      <!-- 極細微的立體感背景漸層 -->
+      <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="100%" stop-color="#F4F6F8" />
+      </linearGradient>
+    </defs>
+
+    <!-- 圓角矩形底圖 淺灰細框 -->
+    <rect x="1" y="1" width="118" height="118" rx="28" fill="url(#bg-grad)" stroke="#E2E8F0" stroke-width="2" />
+
+    
+    <text
+      x="43"
+      y="61"
+      text-anchor="middle"
+      dominant-baseline="central"
+      font-family="'Cascadia Code', monospace"
+      font-size="82"
+      font-weight="600"
+      fill="#1C2A32">t</text>
+
+    <!-- 右下角：五色環狀軌道模組-->
+    <g id="transit-ring">
+      <!-- 環狀軌道 -->
+      <circle cx="88" cy="88" r="13" fill="none" stroke="#CBD5E1" stroke-width="2.2" />
+
+      <!-- 五個路線色圓點 -->
+      <!-- 上方 -->
+      <circle cx="88" cy="75" r="4.3" fill="#c35617" stroke="#F8FAFC" stroke-width="1.2" />
+      <!-- 右上 -->
+      <circle cx="100.4" cy="84" r="4.3" fill="#090980" stroke="#F8FAFC" stroke-width="1.2" />
+      <!-- 右下 -->
+      <circle cx="95.6" cy="98.5" r="4.3" fill="#F5B800" stroke="#F8FAFC" stroke-width="1.2" />
+      <!-- 左下 -->
+      <circle cx="80.4" cy="98.5" r="4.3" fill="#8246AF" stroke="#F8FAFC" stroke-width="1.2" />
+      <!-- 左上 -->
+      <circle cx="75.6" cy="84" r="4.3" fill="#4EB84C" stroke="#F8FAFC" stroke-width="1.2" />
+    </g>
+  </svg>
+
+  <button onclick="downloadSVG()">下載 SVG</button>
+
+  <script>
+    function downloadSVG() {
+      const svgEl = document.getElementById('transit-icon');
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'transit-icon-harmonious.svg';
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+
+</body>
+</html>
